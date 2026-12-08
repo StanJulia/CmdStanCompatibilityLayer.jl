@@ -17,7 +17,7 @@ separate package for all v10 packages, not part of CmdstanJ.
 | Unchanged v10 scripts copied to `test/v10` (Stan.jl v10.9.0, `c800272`) | ✅ done, not run yet |
 | Usage scan of the teaching repos | ✅ done (below) |
 | Decide scope (below) | ✅ done |
-| Settle the remaining open questions (5, 6) | **next** |
+| Settle the remaining open question (6) | **next** |
 | Implement, group by group | open |
 | Run `test/v10` and the notebooks against the layer | open |
 
@@ -32,7 +32,7 @@ separate package for all v10 packages, not part of CmdstanJ.
 | StanBase | `StanModelError` | `StanModelError` | re-export |
 | StanSample | `SampleModel` | `StanModel` + `Sample(...)` | ~54 mutable fields; settings live on the model |
 | StanSample | `stan_sample` | `stan(m, Sample(...); data, init, num_chains, …)` | must remember the result on the model |
-| StanSample | `read_samples` | `draws`, `namedtuple`, `DataFrame`, `Chains`, … | 14 output formats, see below |
+| StanSample | `read_samples` | `draws`, `stan_variables`, `DataFrame`, `Chains`, … | 14 output formats, see below |
 | StanSample | `read_summary`, `stan_summary` | `stan_summary` | v10 writes `<name>_summary.csv` |
 | StanSample | `stan_generate_quantities` | `stan(m, GenerateQuantities(fitted_params = fit); data)` | v10 runs one chain per call |
 | StanSample | `available_chains` | `fit.output_files` | |
@@ -156,9 +156,23 @@ column `ess`. The layer should map names (`mean`, `mcse`, `std`, `mad`, `5%`,
 4. **`stan_quap`'s `distr`**: used by SR2StanPluto chapter 2 and by
    StatisticalRethinking (`Particles(n, qm.distr)`), so needed: a Distributions
    extension (or dependency) of this layer.
-5. **Name clashes** with CmdstanJ when both are loaded (`stan_summary`,
-   `inferencedata`, `QuapResult`, `set_cmdstan_home!`): extend CmdstanJ's
-   functions with v10-style methods, or keep the v10 ones unexported.
+5. **Name clashes.** Settled 2026-12-08:
+   * The layer re-exports CmdstanJ, so one `using` gives both APIs and code
+     can migrate call by call.
+   * Shared names are one function each: v10 forms are extra methods of
+     CmdstanJ's functions, chosen by argument type
+     (`CmdstanJ.stan_summary(m::SampleModel)`,
+     `CmdstanJ.inferencedata(m::SampleModel)`,
+     `CmdstanJ.read_diagnose(m::DiagnoseModel)`); `set_cmdstan_home!` and
+     `StanModelError` are CmdstanJ's own.
+   * v10's quap result is a private type of the layer (no code names
+     `QuapResult`; CmdstanJ's `QuapResult` is the exported one).
+   * `describe(sm)` is a method of `DataFrames.describe` for the layer's
+     `SampleModel`; the `getindex(df::DataFrame, "param", "stat")` method is
+     kept (type piracy, required by fidelity, only in this layer).
+   * CmdstanJ's own clashes were fixed there: `namedtuple` (NamedTupleTools)
+     folded into `stan_variables`; `Laplace` (Distributions) documented;
+     `quap` vs StatisticalRethinking's `quap(df)` fixed in StatisticalRethinking.
 6. **Registration and naming**: CmdstanJ will be registered as a new package
    (decided; Stan.jl stays at v10). Register this layer next to it, or keep
    it local?
