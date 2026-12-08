@@ -15,7 +15,9 @@ separate package for all v10 packages, not part of CmdstanJ.
 |---|---|
 | Package skeleton, depends on local CmdstanJ | ✅ done |
 | Unchanged v10 scripts copied to `test/v10` (Stan.jl v10.9.0, `c800272`) | ✅ done, not run yet |
-| Decide scope and approach (below) | **next** |
+| Usage scan of the teaching repos | ✅ done (below) |
+| Decide scope (below) | ✅ done |
+| Settle the remaining open questions (2, 5, 6) | **next** |
 | Implement, group by group | open |
 | Run `test/v10` and the notebooks against the layer | open |
 
@@ -60,18 +62,81 @@ to return v10's layout. `:keyedarray` (AxisKeys),
 (MonteCarloMeasurements) are not in CmdstanJ; here they would be package
 extensions of this package.
 
+## Usage scan (2026-12-08)
+
+Read-only scan of `~/.julia/dev`: SR2StanPluto, SR2StanPlutoSupport,
+ROSStanPluto, StatisticalRethinking and StanExampleNotebooks (`.jl`, `.ipynb`,
+`.qmd`; 108 files load a v10 package), plus the 78 v10 scripts in `test/v10`.
+Files using each name, per repo (SR2 / SR2Support / ROS / StatRethinking / Examples):
+
+| Name | Files | Note |
+|---|---|---|
+| `SampleModel`, `stan_sample`, `read_samples` | 20 / 1–2 / 30 / 4–9 / 26–28 | the core |
+| `describe(model)` | 17 / 0 / 22 / 0 / 13 | **missing from the list above**: StanSample's `describe(sm)` = `read_summary` without the first 7 rows, plus a `getindex(df, "param", "stat")` method on `DataFrame` (type piracy) |
+| `read_summary` | 2 / 0 / 5 / 0 / 5 | |
+| `stan_quap` | 5 / 0 / 0 / 0 / 3 | `.distr` used (`pdf.(qm.distr, x)`, `Particles(n, qm.distr)`), also `.coef`, `.vcov`, `.params`, `.converged` |
+| `inferencedata` | 0 / 0 / 0 / 0 / 6 | |
+| Optimize trio | 0 / 0 / 2 / 0 / 2 | |
+| Pathfinder trio, `create_pathfinder_profile_df`, `convert_a3d` | 1 / 0 / 0 / 0–1 / 1 | two Pathfinder notebooks |
+| `available_chains` | 0 / 0 / 0 / 0 / 1 | |
+| Variational, Diagnose trios, `stan_generate_quantities`, `diagnose`, `make_string`, `set_make_string`, `CMDSTAN_HOME`, `set_cmdstan_home!`, `QuapResult` | 0 everywhere | |
+
+`read_samples` formats (occurrences): `:dataframe` 154, `:nesteddataframe` 38,
+`:particles` 18 (9 files in 4 repos), `:namedtuple` 4, `:mcmcchains` 4,
+`:array` 2, `:dimarray(s)` 3 (one demo notebook), `:keyedarray` 3; 7 calls
+use the default (`:table`). StatisticalRethinking also calls
+`read_samples(sm; output_format = :dataframe)`.
+
+`stan_sample` keywords: `data` 57, `save_warmup` 4, `num_chains` 3,
+`num_samples` 2, `use_cpp_chains` 1, `show_logging` 1.
+
+Fields read on a `SampleModel`: `.name` 4, `.output_base` 2, `.tmpdir` 1,
+`.num_chains` 1.
+
+**StatisticalRethinking is a library on top of v10**, not only notebooks:
+`precis`, `psisloo`, `waic` and `compare` dispatch on `SampleModel`, and
+`stan_axiskeys.jl` uses `read_samples(model, :keyedarray)`. It needs either
+this layer's `SampleModel` or a port to CmdstanJ results.
+
+Fidelity note: v10's `read_summary` renames stansummary's columns by
+position (`cnames[8] = "ess"`), which on CmdStan ≥ 2.36 labels the 95%
+column `ess`. The layer should map names (`mean`, `mcse`, `std`, `mad`, `5%`,
+`50%`, `95%`, `ess_bulk`, `ess_tail`, `r_hat`), not copy the bug.
+
 ## Open questions (to settle step by step)
 
-1. **Scope.** All 37 names, or only what the teaching material actually uses?
-   A scan of SR2StanPluto, ROSStanPluto, StatisticalRethinking and
-   StanExampleNotebooks would show which names and formats matter.
+1. **Scope.** Settled 2026-12-08, from the scan:
+   * Tier 1, done carefully: `SampleModel` (mutable, remembers its last run;
+     fields `name`, `tmpdir`, `output_base`, `num_chains`), `stan_sample`
+     (v10 keyword names), `read_samples` (positional or `output_format =`;
+     `:table` default, `:dataframe`, `:nesteddataframe`, `:mcmcchains`,
+     `:namedtuple(s)`, `:permuted_namedtuples`, `:array`), `read_summary`,
+     `describe(model[, params])` with the `getindex` helper, `success(rc)`.
+   * Tier 2, thin wrappers: `stan_quap` (with `distr`, see 4), Optimize
+     and Pathfinder trios, `inferencedata(model)`, `available_chains`,
+     `convert_a3d` for Pathfinder output, `create_pathfinder_profile_df`;
+     also the unused Variational/Diagnose trios, `stan_generate_quantities`,
+     `diagnose`, `set_cmdstan_home!`, as they cost little.
+   * Not supported, with a clear error naming the CmdstanJ way:
+     * `:particles`: the error shows building them from CmdstanJ draws, e.g.
+       `Particles(stan_variable(fit, :b))` with MonteCarloMeasurements loaded
+       by the user; the notebooks that use it (9 files) switch over.
+     * `:keyedarray`: StatisticalRethinking's `stan_axiskeys.jl` is ported to
+       CmdstanJ results instead.
+     * `:dimarray(s)` (one demo notebook), `matrix`,
+       `make_string`/`set_make_string`, `CmdStanModels`.
+   * `use_json` is accepted and ignored with a warning.
+   * So the layer has one extra dependency, Distributions (for `distr`), and
+     no AxisKeys, DimensionalData or MonteCarloMeasurements.
 2. **Fidelity.** Exact v10 behaviour (file names in `tmpdir`, result layouts,
    mutable model state), or "same calls, close enough results"? One known
    difference: CmdstanJ returns `Int` for variables declared `int`, v10
    returned `Float64`.
 3. **Formats needing dropped packages** (`:keyedarray`, `:dimarray(s)`,
-   `:particles`): extensions here, or unsupported with a clear error.
-4. **`stan_quap`'s `distr`**: add a Distributions extension, or leave it out.
+   `:particles`): settled with 1, unsupported with a clear error.
+4. **`stan_quap`'s `distr`**: used by SR2StanPluto chapter 2 and by
+   StatisticalRethinking (`Particles(n, qm.distr)`), so needed: a Distributions
+   extension (or dependency) of this layer.
 5. **Name clashes** with CmdstanJ when both are loaded (`stan_summary`,
    `inferencedata`, `QuapResult`, `set_cmdstan_home!`): extend CmdstanJ's
    functions with v10-style methods, or keep the v10 ones unexported.
