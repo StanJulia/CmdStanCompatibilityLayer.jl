@@ -52,8 +52,10 @@ separate package for all v10 packages, not part of CmdstanJ.
 `:namedtuples`, `:permuted_namedtuples`, `:table`, `:tables`, `:mcmcchains`,
 `:keyedarray`, `:dimarray`, `:dimarrays`, `:particles`.
 
-CmdstanJ covers the first ten through its readers and extensions (layouts
-differ: v10 NamedTuples put dimensions first). `:keyedarray` (AxisKeys),
+CmdstanJ covers the first ten through its readers and extensions. Layouts
+differ: CmdstanJ puts draws first (settled), v10's `:namedtuple` put
+dimensions first, so the layer permutes (`permutedims(x, (2:ndims(x)..., 1))`)
+to return v10's layout. `:keyedarray` (AxisKeys),
 `:dimarray`/`:dimarrays` (DimensionalData) and `:particles`
 (MonteCarloMeasurements) are not in CmdstanJ; here they would be package
 extensions of this package.
