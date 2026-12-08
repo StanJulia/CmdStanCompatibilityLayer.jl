@@ -14,9 +14,10 @@ separate package for all v10 packages, not part of CmdstanJ.
 | Step | State |
 |---|---|
 | Package skeleton, depends on local CmdstanJ | ✅ done |
+| Unchanged v10 scripts copied to `test/v10` (Stan.jl v10.9.0, `c800272`) | ✅ done, not run yet |
 | Decide scope and approach (below) | **next** |
 | Implement, group by group | open |
-| Test against v10 test suites and notebooks | open |
+| Run `test/v10` and the notebooks against the layer | open |
 
 ## The v10 API to cover (37 names)
 

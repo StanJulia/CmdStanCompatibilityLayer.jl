@@ -26,4 +26,5 @@ is retired once the teaching material has moved to CmdstanJ.
 
 Status: **skeleton**. Nothing is implemented yet; see
 [planning_docs/plan.md](planning_docs/plan.md) for the v10 names to cover and
-their CmdstanJ equivalents.
+their CmdstanJ equivalents. The unchanged Stan.jl v10 example and test
+scripts in [test/v10](test/v10) are the test cases it has to pass.
