@@ -64,7 +64,9 @@ extensions of this package.
    A scan of SR2StanPluto, ROSStanPluto, StatisticalRethinking and
    StanExampleNotebooks would show which names and formats matter.
 2. **Fidelity.** Exact v10 behaviour (file names in `tmpdir`, result layouts,
-   mutable model state), or "same calls, close enough results"?
+   mutable model state), or "same calls, close enough results"? One known
+   difference: CmdstanJ returns `Int` for variables declared `int`, v10
+   returned `Float64`.
 3. **Formats needing dropped packages** (`:keyedarray`, `:dimarray(s)`,
    `:particles`): extensions here, or unsupported with a clear error.
 4. **`stan_quap`'s `distr`**: add a Distributions extension, or leave it out.
