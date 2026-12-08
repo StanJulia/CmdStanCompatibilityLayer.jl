@@ -75,5 +75,6 @@ extensions of this package.
 5. **Name clashes** with CmdstanJ when both are loaded (`stan_summary`,
    `inferencedata`, `QuapResult`, `set_cmdstan_home!`): extend CmdstanJ's
    functions with v10-style methods, or keep the v10 ones unexported.
-6. **Registration and naming**: register both packages, or keep them local
-   until Stan.jl 11.0.
+6. **Registration and naming**: CmdstanJ will be registered as a new package
+   (decided; Stan.jl stays at v10). Register this layer next to it, or keep
+   it local?
