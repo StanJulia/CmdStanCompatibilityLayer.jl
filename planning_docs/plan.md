@@ -34,7 +34,7 @@ separate package for all v10 packages, not part of CmdstanJ.
 | StanSample | `read_summary`, `stan_summary` | `stan_summary` | v10 writes `<name>_summary.csv` |
 | StanSample | `stan_generate_quantities` | `stan(m, GenerateQuantities(fitted_params = fit); data)` | v10 runs one chain per call |
 | StanSample | `available_chains` | `fit.output_files` | |
-| StanSample | `diagnose` | CmdStan's `bin/diagnose` | |
+| StanSample | `diagnose` | `sampler_diagnostics(fit; print = true)` | v10 printed `bin/diagnose`'s report |
 | StanSample | `make_string`, `set_make_string` | `cpp_options` | |
 | StanSample | `inferencedata` | `inferencedata` | same name; v10 takes a model |
 | StanSample | `matrix` | — | KeyedArray helper (AxisKeys) |
