@@ -3,8 +3,8 @@
 **Goal.** Existing v10 code runs unchanged after replacing
 `using StanSample` (or StanOptimize, StanVariational, StanPathfinder,
 StanDiagnose, StanQuap, StanBase) with `using CmdstanJCompatibilityLayer`.
-Every v10 function warns once (`Base.depwarn`) and names its CmdstanJ
-replacement.
+Every v10 function emits a `Base.depwarn` (shown when deprecation warnings
+are on) naming its CmdstanJ replacement.
 
 Decided 2026-12-08 (see CmdstanJ's `planning_docs/plan.md`, phase 5): one
 separate package for all v10 packages, not part of CmdstanJ.
@@ -17,7 +17,7 @@ separate package for all v10 packages, not part of CmdstanJ.
 | Unchanged v10 scripts copied to `test/v10` (Stan.jl v10.9.0, `c800272`) | ✅ done, not run yet |
 | Usage scan of the teaching repos | ✅ done (below) |
 | Decide scope (below) | ✅ done |
-| Settle the remaining open questions (2, 5, 6) | **next** |
+| Settle the remaining open questions (5, 6) | **next** |
 | Implement, group by group | open |
 | Run `test/v10` and the notebooks against the layer | open |
 
@@ -128,10 +128,29 @@ column `ess`. The layer should map names (`mean`, `mcse`, `std`, `mad`, `5%`,
    * `use_json` is accepted and ignored with a warning.
    * So the layer has one extra dependency, Distributions (for `distr`), and
      no AxisKeys, DimensionalData or MonteCarloMeasurements.
-2. **Fidelity.** Exact v10 behaviour (file names in `tmpdir`, result layouts,
-   mutable model state), or "same calls, close enough results"? One known
-   difference: CmdstanJ returns `Int` for variables declared `int`, v10
-   returned `Float64`.
+2. **Fidelity.** Settled 2026-12-08: same calls, same shapes and types; not
+   the same files or draws.
+   * Promised: every in-scope v10 call is accepted (positional arguments,
+     v10 keyword names such as `num_warmups`, `use_cpp_chains`,
+     `output_format = …`); results have v10's container types, column
+     names (`"b.1"`), nesting, dimension order (`:namedtuple` dims first),
+     chain order and element types (`Float64` also for `int` variables);
+     `success(rc)` works; `SampleModel` is mutable, keeps its settings
+     between `stan_sample` calls, and has `name`, `tmpdir`, `output_base`,
+     `num_chains`; `read_summary`/`describe` keep v10's column names
+     (`parameters` as Symbols, `mean`, `std`, …), with `describe` dropping
+     the 7 sampler rows and `ss["sigma[1]", "mean"]` working.
+   * One documented exception: summary columns are mapped by name, so v10's
+     positional rename that labels the 95% column `ess` (CmdStan ≥ 2.36) is
+     not reproduced.
+   * Not promised: v10 file names in `tmpdir` (`tmpdir`/`output_base` point to
+     real places), identical draws for a seed, chain execution strategy, log
+     output, exact summary statistics (these change with CmdStan).
+   * Deprecations: `Base.depwarn`, quiet unless deprecation warnings are on
+     (as in `Pkg.test`), so notebooks stay clean; the README and migration
+     guide point to the CmdstanJ API.
+   * Acceptance: the `test/v10` scripts pass with only their `using` line
+     changed, and the teaching notebooks run.
 3. **Formats needing dropped packages** (`:keyedarray`, `:dimarray(s)`,
    `:particles`): settled with 1, unsupported with a clear error.
 4. **`stan_quap`'s `distr`**: used by SR2StanPluto chapter 2 and by
