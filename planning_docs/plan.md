@@ -27,8 +27,8 @@ separate package for all v10 packages, not part of CmdstanJ.
 |---|---|---|
 | 1 | Core sampling: `SampleModel`, `stan_sample`, `success(rc)`, the `test/v10` runner | ✅ done 2026-12-09 |
 | 2 | Reading results: `read_samples` (in-scope formats), `read_summary`, `stan_summary`, `describe`, the `getindex` method | ✅ done 2026-12-09 |
-| 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | **next** |
-| 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | open |
+| 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | ✅ done 2026-12-09 |
+| 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | **next** |
 | 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | open |
 | 6 | Unsupported names, each with an error naming the CmdstanJ way | open |
 | 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | open |
@@ -87,6 +87,36 @@ Group 2 notes:
   documented exception) and `:namedtuple` on a matrix (v10 errored).
 * Found on the way, fixed in CmdstanJ (`7236a83`): `stan_summary` cut quoted
   matrix names (`"M[1,2]"`) and shifted their values one column.
+
+Group 3 notes:
+* `stan_quap(name, model; data, init, kwargs...)` follows v10's recipe, not
+  CmdstanJ's `quap` (Optimize + Laplace): 4 optimizations (async CmdstanJ
+  runs), then `stan_sample` on a `SampleModel` in the same `tmpdir`; `vcov`
+  is the covariance of the draws about the first optimum, over the program's
+  `parameters` (from `stanc --info`; v10 parsed the source with a regex).
+  Notebooks use all three results: `sm` with `read_samples`, `om.optim`
+  (a `Dict{Any,Any}` of 4-value vectors, as v10) and `qm`.
+* `qm` is a private `V10QuapResult <: StatsBase.StatisticalModel` with v10's
+  fields `coef`, `vcov`, `converged`, `distr` (`Normal`/`MvNormal`),
+  `params`. `sample(qm; nsamples = 4000)` and `sample(qm, count)` are methods
+  of `StatsBase.sample`, exported as v10 did.
+* Differences from v10, on purpose and documented:
+  * `converged` compares each optimum with the first (rtol 0.001, atol 1e-8);
+    v10's check called an optimum of exactly 0 not converged.
+  * `sample(qm)` draws with `rand(qm.distr, n)`; v10 used
+    MonteCarloMeasurements' systematic `Particles`.
+  * `sample(qm, count)` uses standard deviations; v10 passed variances (and
+    iterated the whole `Diagonal`).
+  * Failures still return v10's `nothing`s, but with a warning saying why;
+    CmdstanJ's data check (an `ArgumentError` before CmdStan starts) counts as
+    an optimization failure. With `seed`, the optimizations use `seed + i - 1`.
+* New dependencies: Distributions, StatsBase, Statistics, LinearAlgebra.
+* Checked against real v10 (StanQuap) with `test/compare_v10/run.sh` on a
+  one-parameter and a four-parameter model: the same result types, fields,
+  coef names and values, `distr` types and means, `params`, `optim` keys and
+  `cnames`, `sample(qm)` shape and `sm` draws. Differences: `converged` on
+  the model with an exactly-0 optimum (the fix above) and `vcov`
+  off-diagonals at MCMC noise level.
 
 ## The v10 API to cover (37 names)
 

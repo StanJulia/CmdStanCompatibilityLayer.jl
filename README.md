@@ -26,7 +26,7 @@ is retired once the teaching material has moved to CmdstanJ.
 
 Status: **in progress**. `SampleModel`, `stan_sample`, `read_samples`
 (all v10 formats except `:particles`, `:keyedarray` and `:dimarray(s)`),
-`read_summary`, `stan_summary` and `describe` work; `stan_quap` and the other
-v10 methods follow. See [planning_docs/plan.md](planning_docs/plan.md) for the
+`read_summary`, `stan_summary`, `describe` and `stan_quap` (with `sample(qm)`)
+work; the Optimize, Pathfinder and other v10 methods follow. See [planning_docs/plan.md](planning_docs/plan.md) for the
 v10 names to cover, their CmdstanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
 scripts in [test/v10](test/v10) are the test cases it has to pass.

@@ -17,12 +17,18 @@ using Reexport
 @reexport using CmdstanJ
 using DataFrames: DataFrames, DataFrame, select!, rename!, Not
 import Tables
+import StatsBase
+import Statistics
+using Distributions: Normal, MvNormal
+using LinearAlgebra: Symmetric, diag
 
 include("v10/SampleModel.jl")
 include("v10/stan_sample.jl")
 include("v10/read_samples.jl")
 include("v10/summary.jl")
+include("v10/stan_quap.jl")
 
-export SampleModel, stan_sample, read_samples, read_summary, StanTable, describe
+export SampleModel, stan_sample, read_samples, read_summary, StanTable, describe,
+    stan_quap, sample
 
 end # module
