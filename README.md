@@ -41,6 +41,21 @@ not in the repo) and 16 of 23 SR2StanPluto notebooks (5 need
 v10 names to cover, their CmdstanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
 scripts in [test/v10](test/v10) are the test cases it has to pass.
 
+## Installation
+
+The layer is not registered (and is not meant to be), so install it from
+GitHub. CmdstanJ comes first, as long as it is not registered either: Pkg
+looks up the layer's dependencies in the registry.
+
+```julia
+using Pkg
+Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJ")
+Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJCompatibilityLayer")
+```
+
+Then change `using StanSample` (or any other v10 package) to
+`using CmdstanJCompatibilityLayer`.
+
 ## License
 
 MIT, see [LICENSE.md](LICENSE.md).
