@@ -40,3 +40,7 @@ not in the repo) and 16 of 23 SR2StanPluto notebooks (5 need
 `plot_model_coef` for the layer's `SampleModel` in the teaching libraries). See [planning_docs/plan.md](planning_docs/plan.md) for the
 v10 names to cover, their CmdstanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
 scripts in [test/v10](test/v10) are the test cases it has to pass.
+
+## License
+
+MIT, see [LICENSE.md](LICENSE.md).
