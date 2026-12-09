@@ -1,6 +1,7 @@
 using Serialization, DataFrames, Distributions
+# Usage: julia compare_report.jl <dir> <name>, comparing v10_<name>.jls and layer_<name>.jls
 S = ARGS[2]
-a = deserialize(joinpath(S, "v10_quap.jls")); b = deserialize(joinpath(S, "layer_quap.jls"))
+a = deserialize(joinpath(S, "v10_$(ARGS[3]).jls")); b = deserialize(joinpath(S, "layer_$(ARGS[3]).jls"))
 norm(x) = replace(string(x), r"StanSample\.|CmdstanJCompatibilityLayer\." => "")
 for k in sort(collect(keys(a)))
     sa, sb = norm(a[k]), norm(get(b, k, "MISSING"))

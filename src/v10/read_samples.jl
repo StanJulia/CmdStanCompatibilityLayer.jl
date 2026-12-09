@@ -102,6 +102,27 @@ function v10_draws(m::SampleModel; include_internals = false)
     a3d[:, keep, :], cnames[keep]
 end
 
+"""
+    convert_a3d(a3d, cnames, Val(format); start = 1)
+
+Deprecated v10 API (StanSample): convert an array `a3d[draws, columns,
+chains]` with column names `cnames`, e.g. from `read_pathfinder(m)`, to one
+of `read_samples`'s formats: `convert_a3d(read_pathfinder(m)...,
+Val(:dataframe))`. `start` drops the first draws. Use CmdstanJ's
+`DataFrame(fit)`, `stan_variables(fit)` or `Chains(fit)` on a result instead.
+"""
+function convert_a3d(a3d, cnames, ::Val{F}; start::Int = 1, return_internals::Bool = false,
+        kwargs...) where {F}
+    Base.depwarn("`convert_a3d(a3d, cnames, Val(format))` is deprecated; use " *
+        "`DataFrame(fit)`, `stan_variables(fit)` or `Chains(fit)` on a CmdstanJ result.",
+        :convert_a3d)
+    F isa Symbol && haskey(UNSUPPORTED_FORMATS, F) &&
+        throw(ArgumentError(UNSUPPORTED_FORMATS[F]))
+    F in V10_FORMATS || throw(ArgumentError(
+        "unknown format $(repr(F)); supported: " * join(":" .* string.(V10_FORMATS), ", ")))
+    convert_v10(Val(F), a3d[start:end, :, :], String.(cnames); return_internals)
+end
+
 # --- :array -----------------------------------------------------------------------------
 
 convert_v10(::Val{:array}, a3d, cnames; kw...) = a3d

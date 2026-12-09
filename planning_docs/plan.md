@@ -28,8 +28,8 @@ separate package for all v10 packages, not part of CmdstanJ.
 | 1 | Core sampling: `SampleModel`, `stan_sample`, `success(rc)`, the `test/v10` runner | ✅ done 2026-12-09 |
 | 2 | Reading results: `read_samples` (in-scope formats), `read_summary`, `stan_summary`, `describe`, the `getindex` method | ✅ done 2026-12-09 |
 | 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | ✅ done 2026-12-09 |
-| 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | **next** |
-| 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | open |
+| 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | ✅ done 2026-12-09 |
+| 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | **next** |
 | 6 | Unsupported names, each with an error naming the CmdstanJ way | open |
 | 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | open |
 
@@ -117,6 +117,52 @@ Group 3 notes:
   `cnames`, `sample(qm)` shape and `sm` draws. Differences: `converged` on
   the model with an exactly-0 optimum (the fix above) and `vcov`
   off-diagonals at MCMC noise level.
+
+Group 4 notes:
+* `OptimizeModel` and `PathfinderModel` have v10's fields (names, order,
+  defaults) plus `stanmodel` and `fits` (the CmdstanJ results of the last
+  run). Keywords are stored on the model as for `SampleModel` (shared
+  `store_keywords!`).
+* `stan_optimize` runs `num_chains` (4) optimizations, async, as v10 ran 4
+  processes; with `seed` they use `seed + i - 1` (v10: one seed, chain `id`
+  1–4). It passes the settings v10 passed for the algorithm (no BFGS
+  tolerances for Newton), plus `iter`/`save_iterations` when set (v10 passed
+  them for Newton only). It returns a private `V10Runs`, so `success(rc)`
+  works; a failed run throws (v10's `run` threw too).
+* `read_optimize` gives v10's `(Dict{Any,Any}, cnames)`: one value per
+  optimization for each column (all rows with `save_iterations`), plus
+  `:stan_version`. Keys are `String`s (v10: `SubString`s; lookups are the
+  same). CmdStan ≥ 2.40 adds a `converged__` column; v10 gets it too.
+* `stan_pathfinder` runs `num_chains` (1) Pathfinder runs and passes all of
+  v10's settings, as v10 did: several differ from CmdStan's defaults
+  (`num_draws` and `num_psis_draws` 2000, `tol_rel_obj` 1000,
+  `save_cmdstan_config`). v10's seed rules are kept (an `Int` for all runs,
+  a vector per run, new random seeds when `num_chains` changes). It returns
+  a `Vector{StanResult}`, so `all(success.(rc))` works; v10 returned the
+  commands, which only ran inside that `success.(rc)`.
+* `read_pathfinder` gives `(a3d, cnames)`; `create_pathfinder_profile_df`
+  parses each run's CmdStan log with regular expressions (v10 used fixed
+  character offsets) into v10's 13-column `DataFrame` per run.
+* `convert_a3d(a3d, cnames, Val(format); start)` uses `read_samples`'s
+  converters, so all its formats (and its errors for the unsupported ones)
+  apply. The notebooks call it as `StanSample.convert_a3d`; see group 7.
+* Checked against real v10 (StanOptimize 4.6.1, StanPathfinder 1.1.2) with
+  `test/compare_v10/run.sh`: the same fields, default settings, result
+  types, `optim` keys and value shapes, optimum, `cnames`, `a3d` shape,
+  profile `DataFrame`s and `convert_a3d` results. Differences:
+  * with `num_psis_draws < num_draws`, v10 sized `a3d` by `num_draws`
+    (zero rows at the end); the layer returns the draws CmdStan wrote;
+  * the `optim` key types above.
+* v10 bug found on the way, not reproduced: a second `stan_pathfinder` call
+  on the same model with more chains wrote chain 2 over chain 1's file
+  (`m.file` was appended to on every call), so `read_pathfinder` gave zeros
+  for chain 2.
+* CmdStan 2.40's Newton optimizer fails on a bounded parameter (theta = 0.5,
+  `lp__` = -1e100) with return code 0, in v10 and CmdstanJ alike. Not a layer
+  issue; worth reporting upstream.
+* Open for group 7: notebooks also qualify names with the v10 module
+  (`StanSample.convert_a3d`, `StanSample.read_summary`), which needs either an
+  edit there or a `StanSample` alias exported by the layer.
 
 ## The v10 API to cover (37 names)
 

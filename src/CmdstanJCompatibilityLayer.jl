@@ -27,8 +27,13 @@ include("v10/stan_sample.jl")
 include("v10/read_samples.jl")
 include("v10/summary.jl")
 include("v10/stan_quap.jl")
+include("v10/OptimizeModel.jl")
+include("v10/PathfinderModel.jl")
 
 export SampleModel, stan_sample, read_samples, read_summary, StanTable, describe,
-    stan_quap, sample
+    stan_quap, sample,
+    OptimizeModel, stan_optimize, read_optimize,
+    PathfinderModel, stan_pathfinder, read_pathfinder, create_pathfinder_profile_df,
+    convert_a3d
 
 end # module

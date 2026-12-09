@@ -3,7 +3,7 @@
 # SampleModel fields a keyword may not set (as in v10's handle_keywords!).
 const EXCLUDED_KEYWORDS = (:name, :model, :data, :init, :output_base, :tmpdir,
     :exec_path, :data_file, :init_file, :cmds, :sample_file, :log_file,
-    :diagnostic_file, :cmdstan_home, :stanmodel, :fit)
+    :diagnostic_file, :cmdstan_home, :stanmodel, :fit, :fits, :file, :profile_file)
 
 """
     stan_sample(m::SampleModel; data, init, kwargs...) -> StanResult
@@ -56,21 +56,7 @@ end
 # Store v10 keywords on the model; unknown ones are ignored with a warning.
 function handle_keywords!(m::SampleModel, kwargs)
     m.show_logging = false      # v10 resets this on every call
-    for (k, v) in pairs(kwargs)
-        k in (:data, :init) && continue
-        if k === :diagnostics
-            m.save_diagnostics = v
-        elseif k === :use_json
-            v || @warn "use_json = false is ignored: CmdstanJ always writes JSON input files."
-        elseif k in EXCLUDED_KEYWORDS
-            @warn "Keyword \"$k\" not allowed. Ignored."
-        elseif hasfield(SampleModel, k)
-            k === :seed && v isa AbstractVector && (v = first(v))
-            setfield!(m, k, convert(fieldtype(SampleModel, k), v))
-        else
-            @warn "Keyword \"$k\" not in model. Ignored."
-        end
-    end
+    store_keywords!(m, kwargs)
     # v10's chain bookkeeping, kept so the fields read as in v10.
     if m.check_num_chains
         if m.use_cpp_chains
@@ -86,7 +72,7 @@ end
 
 # v10 code sometimes points `m.tmpdir` somewhere else (e.g. a copy made with
 # `deepcopy`); then use a CmdstanJ model in that folder (from the build cache).
-function refresh_stanmodel!(m::SampleModel)
+function refresh_stanmodel!(m)
     tmpdir = abspath(m.tmpdir)
     if tmpdir != m.stanmodel.tmpdir
         m.stanmodel = StanModel(m.name, String(strip(m.model)); tmpdir)
@@ -95,10 +81,34 @@ function refresh_stanmodel!(m::SampleModel)
     m
 end
 
+# Store v10 keywords on any v10 model, as v10's handle_keywords! did: a
+# keyword naming a field sets it; others are ignored with a warning.
+function store_keywords!(m, kwargs; skip = (:data, :init))
+    T = typeof(m)
+    for (k, v) in pairs(kwargs)
+        k in skip && continue
+        if k === :diagnostics && hasfield(T, :save_diagnostics)
+            m.save_diagnostics = v
+        elseif k === :use_json
+            v || @warn "use_json = false is ignored: CmdstanJ always writes JSON input files."
+        elseif k in EXCLUDED_KEYWORDS
+            @warn "Keyword \"$k\" not allowed. Ignored."
+        elseif hasfield(T, k)
+            k === :seed && v isa AbstractVector && fieldtype(T, k) <: Integer && (v = first(v))
+            setfield!(m, k, convert(fieldtype(T, k), v))
+        else
+            @warn "Keyword \"$k\" not in model. Ignored."
+        end
+    end
+    m
+end
+
+v10_defaults(::SampleModel) = SAMPLE_DEFAULTS
+
 # A setting, or `nothing` when it has v10's default (left to CmdStan).
 function setting(m, f::Symbol)
     v = getfield(m, f)
-    v == SAMPLE_DEFAULTS[f] ? nothing : v
+    v == v10_defaults(m)[f] ? nothing : v
 end
 
 function sample_method(m::SampleModel)

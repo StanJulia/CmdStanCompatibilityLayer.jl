@@ -13,4 +13,9 @@ julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.develop(path
 # stan_quap against StanQuap (needs StanQuap, StanOptimize, StanSample, StanBase)
 julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); for p in (\"StanQuap\",\"StanSample\",\"StanOptimize\",\"StanBase\"); Pkg.develop(path=\"$DEV/\$p\"); end; Pkg.add([\"DataFrames\",\"Distributions\"]); include(\"$D/v10_quap.jl\")"
 julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.develop(path=\"$DEV/CmdstanJCompatibilityLayer\"); Pkg.develop(path=\"$DEV/CmdstanJ\"); Pkg.add([\"DataFrames\",\"Distributions\"]); include(\"$D/layer_quap.jl\")"
-julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.add([\"DataFrames\",\"Distributions\"]); include(\"$D/compare_quap.jl\")" "$D/compare_quap.jl" "$D" 2>&1 | grep -E "^(SAME|DIFF|   )"
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.add([\"DataFrames\",\"Distributions\"]); include(\"$D/compare_report.jl\")" "$D/compare_report.jl" "$D" quap 2>&1 | grep -E "^(SAME|DIFF|   )"
+
+# Optimize and Pathfinder trios against StanOptimize and StanPathfinder
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); for p in (\"StanOptimize\",\"StanPathfinder\",\"StanSample\",\"StanBase\"); Pkg.develop(path=\"$DEV/\$p\"); end; Pkg.add(\"DataFrames\"); include(\"$D/v10_opt_pf.jl\")"
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.develop(path=\"$DEV/CmdstanJCompatibilityLayer\"); Pkg.develop(path=\"$DEV/CmdstanJ\"); Pkg.add(\"DataFrames\"); include(\"$D/layer_opt_pf.jl\")"
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.add([\"DataFrames\",\"Distributions\"]); include(\"$D/compare_report.jl\")" "$D/compare_report.jl" "$D" opt_pf 2>&1 | grep -E "^(SAME|DIFF|   )"
