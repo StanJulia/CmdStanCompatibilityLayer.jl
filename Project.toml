@@ -5,12 +5,14 @@ authors = ["Rob J Goedman <goedman@icloud.com>"]
 
 [deps]
 CmdstanJ = "0832ab64-aa0c-4b62-b9e6-ede8605b2ada"
+Reexport = "189a3867-3050-52da-a836-e630ba90ab69"
 
 [sources]
 CmdstanJ = {path = "../CmdstanJ"}
 
 [compat]
 CmdstanJ = "0.1"
+Reexport = "1"
 julia = "1.10"
 
 [extras]

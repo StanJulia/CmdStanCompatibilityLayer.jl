@@ -24,7 +24,8 @@ call at a time.
 This package is meant to be temporary: it will not get new features, and it
 is retired once the teaching material has moved to CmdstanJ.
 
-Status: **skeleton**. Nothing is implemented yet; see
-[planning_docs/plan.md](planning_docs/plan.md) for the v10 names to cover and
-their CmdstanJ equivalents. The unchanged Stan.jl v10 example and test
+Status: **in progress**. `SampleModel` and `stan_sample` work; reading
+results (`read_samples`, `read_summary`, `describe`) and the other v10
+methods follow. See [planning_docs/plan.md](planning_docs/plan.md) for the
+v10 names to cover, their CmdstanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
 scripts in [test/v10](test/v10) are the test cases it has to pass.

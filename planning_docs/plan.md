@@ -18,8 +18,44 @@ separate package for all v10 packages, not part of CmdstanJ.
 | Usage scan of the teaching repos | ✅ done (below) |
 | Decide scope (below) | ✅ done |
 | Settle the open questions | ✅ done |
-| Implement, group by group | **next** |
+| Implement, group by group (below) | **in progress** |
 | Run `test/v10` and the notebooks against the layer | open |
+
+## Implementation groups
+
+| # | Group | State |
+|---|---|---|
+| 1 | Core sampling: `SampleModel`, `stan_sample`, `success(rc)`, the `test/v10` runner | ✅ done 2026-12-09 |
+| 2 | Reading results: `read_samples` (in-scope formats), `read_summary`, `stan_summary`, `describe`, the `getindex` method | **next** |
+| 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | open |
+| 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | open |
+| 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | open |
+| 6 | Unsupported names, each with an error naming the CmdstanJ way | open |
+| 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | open |
+
+Group 1 notes:
+* `SampleModel` has all of v10's fields (same names and order) plus two of
+  its own: `stanmodel` (the CmdstanJ `StanModel`) and `fit` (the last
+  `StanResult`). The constructor compiles, as in v10; `tmpdir` is passed to
+  `StanModel`, so `tmpdir`, `output_base`, `exec_path`, `sample_file`,
+  `log_file` and `cmds` point to real files.
+* `stan_sample` stores each v10 keyword on the model, then passes every
+  setting that differs from v10's default to `Sample(...)`,
+  `OutputSettings(...)` and `stan`. So settings persist between calls. v10
+  itself kept them on the model but only passed the keywords of the current
+  call to CmdStan (except chain counts); the layer follows the settled
+  fidelity rule instead.
+* `stan_sample` returns the `StanResult`: CmdstanJ already defines
+  `success(::StanResult)`, so no wrapper type is needed. A failed run throws.
+* If code points `sm.tmpdir` elsewhere (v10's `bernoulli2.jl` does this on a
+  `deepcopy`), the next run uses a `StanModel` in that folder.
+* Per-chain data (a vector of data sets): equal sets run as one; a length
+  that differs from `num_chains` uses the first element (v10's rule);
+  different sets throw an `ArgumentError`. Per-chain inits are passed on.
+  `test/v10/test/Examples-Test-Cases/MatrixInput/input_array.jl` relies on
+  different per-chain data and fails on this until decided otherwise.
+* `test/run_v10.jl` runs a v10 script with only its `using`/`import` lines
+  rewritten to `CmdstanJCompatibilityLayer`.
 
 ## The v10 API to cover (37 names)
 

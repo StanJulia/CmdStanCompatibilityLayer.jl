@@ -13,6 +13,12 @@ Coverage is tracked in `planning_docs/plan.md`.
 """
 module CmdstanJCompatibilityLayer
 
-using CmdstanJ
+using Reexport
+@reexport using CmdstanJ
+
+include("v10/SampleModel.jl")
+include("v10/stan_sample.jl")
+
+export SampleModel, stan_sample
 
 end # module
