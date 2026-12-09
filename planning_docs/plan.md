@@ -26,8 +26,8 @@ separate package for all v10 packages, not part of CmdstanJ.
 | # | Group | State |
 |---|---|---|
 | 1 | Core sampling: `SampleModel`, `stan_sample`, `success(rc)`, the `test/v10` runner | ✅ done 2026-12-09 |
-| 2 | Reading results: `read_samples` (in-scope formats), `read_summary`, `stan_summary`, `describe`, the `getindex` method | **next** |
-| 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | open |
+| 2 | Reading results: `read_samples` (in-scope formats), `read_summary`, `stan_summary`, `describe`, the `getindex` method | ✅ done 2026-12-09 |
+| 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | **next** |
 | 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | open |
 | 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | open |
 | 6 | Unsupported names, each with an error naming the CmdstanJ way | open |
@@ -56,6 +56,37 @@ Group 1 notes:
   different per-chain data and fails on this until decided otherwise.
 * `test/run_v10.jl` runs a v10 script with only its `using`/`import` lines
   rewritten to `CmdstanJCompatibilityLayer`.
+
+Group 2 notes:
+* `read_samples` builds every format from CmdstanJ's `draws(fit; warmup)`
+  and `column_names(fit)`, the same draws × columns × chains array v10 read
+  itself, following v10's converters: `:table`/`:tables` (a `StanTable`
+  type, Tables.jl), `:array`, `:dataframe`/`:dataframes`,
+  `:nesteddataframe`, `:namedtuple`/`:namedtuples`/`:permuted_namedtuples`,
+  `:mcmcchains` (an MCMCChains extension of this layer). `output_format`
+  also works as a keyword; `include_internals`, `return_parameters`,
+  `chains`, `start` and `:table`'s `return_internals` as in v10. Saved
+  warmup draws are included, as in v10.
+* `:particles`, `:keyedarray`, `:dimarray(s)` throw an `ArgumentError`
+  showing the CmdstanJ way (group 6's errors, done here for these formats).
+* Better than v10, on purpose: complex variables work in the NamedTuple
+  formats, and `:namedtuple` works for matrices (v10 threw
+  `DimensionMismatch`). Field order follows the CSV (v10's was a `Dict`'s).
+* `read_summary(m)`, `stan_summary(m, print)` (a method of CmdstanJ's
+  `stan_summary`, returns `nothing`), `describe(m; showall)`,
+  `describe(m, params; digits = 2)` (v10 always rounded to 2, ignoring
+  `digits`), `df["param", "stat"]` (also with Symbols), and v10's
+  `DataFrame(df, :log_lik)` block helper (used in 3 notebook files; not in
+  the name list above). The summary is recomputed from the last run each
+  call; v10 cached `<name>_summary.csv` and could show a stale one.
+* New dependencies: DataFrames, Tables; MCMCChains as a weak dependency.
+* Checked against real v10 (StanSample 7.12) on one model with
+  `test/compare_v10/run.sh`: the same container types, sizes, column names
+  and element types for every format, internals variants and
+  `describe(m, params)`. Differences: the summary's `95%` column (the
+  documented exception) and `:namedtuple` on a matrix (v10 errored).
+* Found on the way, fixed in CmdstanJ (`7236a83`): `stan_summary` cut quoted
+  matrix names (`"M[1,2]"`) and shifted their values one column.
 
 ## The v10 API to cover (37 names)
 

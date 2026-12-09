@@ -15,10 +15,14 @@ module CmdstanJCompatibilityLayer
 
 using Reexport
 @reexport using CmdstanJ
+using DataFrames: DataFrames, DataFrame, select!, rename!, Not
+import Tables
 
 include("v10/SampleModel.jl")
 include("v10/stan_sample.jl")
+include("v10/read_samples.jl")
+include("v10/summary.jl")
 
-export SampleModel, stan_sample
+export SampleModel, stan_sample, read_samples, read_summary, StanTable, describe
 
 end # module

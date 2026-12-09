@@ -1,0 +1,10 @@
+using CmdstanJCompatibilityLayer, DataFrames, Tables, MCMCChains, Serialization
+include(joinpath(@__DIR__, "model.jl"))
+sm = SampleModel("cmp", SRC, mktempdir())
+rc = stan_sample(sm; data = DATA, num_samples = 20, seed = 1)
+r = report(read_samples, sm)
+ss = read_summary(sm); d = describe(sm); dp = describe(sm, ["b[2]", "mu"])
+r["summary"] = (names(ss), eltype(ss.parameters), ss.parameters[1:9])
+r["describe"] = (names(d), eltype(d.parameters), d.parameters[1:3], d["mu", "mean"] isa Float64)
+r["describe_params"] = (dp.parameters, dp[1, "mean"] == round(dp[1, "mean"]; digits = 2))
+serialize(joinpath(@__DIR__, "layer.jls"), r)

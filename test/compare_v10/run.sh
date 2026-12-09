@@ -1,0 +1,10 @@
+#!/bin/sh
+# Compare read_samples/read_summary/describe of real v10 StanSample with the
+# layer, on the same model. Needs ~/.julia/dev/StanSample and StanBase.
+# Not part of Pkg.test. Usage: sh test/compare_v10/run.sh
+set -e
+D=$(cd "$(dirname "$0")" && pwd)
+DEV=$(cd "$D/../../.." && pwd)
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.develop(path=\"$DEV/StanSample\"); Pkg.develop(path=\"$DEV/StanBase\"); Pkg.add([\"DataFrames\",\"Tables\",\"MCMCChains\"]); include(\"$D/v10.jl\")"
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.develop(path=\"$DEV/CmdstanJCompatibilityLayer\"); Pkg.develop(path=\"$DEV/CmdstanJ\"); Pkg.add([\"DataFrames\",\"Tables\",\"MCMCChains\"]); include(\"$D/layer.jl\")"
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.develop(path=\"$DEV/StanSample\"); Pkg.develop(path=\"$DEV/StanBase\"); Pkg.develop(path=\"$DEV/CmdstanJCompatibilityLayer\"); Pkg.develop(path=\"$DEV/CmdstanJ\"); Pkg.add([\"DataFrames\",\"Tables\",\"MCMCChains\"]); import StanSample, CmdstanJCompatibilityLayer; include(\"$D/compare.jl\")" "$D/compare.jl" "$D" 2>&1 | grep -E "^(SAME|DIFF|   )"
