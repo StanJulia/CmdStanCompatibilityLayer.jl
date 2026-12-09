@@ -23,7 +23,7 @@ model holding v10's Pathfinder settings (`num_paths = 4`,
 `num_draws = 2000`, `num_psis_draws = 2000`, …, `num_chains = 1`). Use
 `StanModel(name, model; tmpdir)` with `stan(m, Pathfinder(...); data)` instead.
 """
-mutable struct PathfinderModel
+mutable struct PathfinderModel <: CmdStanModels
     name::AbstractString
     model::AbstractString
 

@@ -15,7 +15,7 @@ model holding v10's gradient-test settings (`epsilon`, `error`,
 `num_chains = 4`). Use `StanModel(name, model; tmpdir)` with
 `stan(m, Diagnose(...); data, init)` instead.
 """
-mutable struct DiagnoseModel
+mutable struct DiagnoseModel <: CmdStanModels
     name::AbstractString
     model::AbstractString
 

@@ -8,4 +8,5 @@ using CmdstanJCompatibilityLayer, Test
     include("test_stan_quap.jl")
     include("test_optimize_pathfinder.jl")
     include("test_group5.jl")
+    include("test_v10_names.jl")
 end

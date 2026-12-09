@@ -30,8 +30,8 @@ separate package for all v10 packages, not part of CmdstanJ.
 | 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | ✅ done 2026-12-09 |
 | 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | ✅ done 2026-12-09 |
 | 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | ✅ done 2026-12-09 |
-| 6 | Unsupported names, each with an error naming the CmdstanJ way | **next** |
-| 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | open |
+| 6 | Unsupported names, each with an error naming the CmdstanJ way | ✅ done 2026-12-09 |
+| 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | **next** |
 
 Group 1 notes:
 * `SampleModel` has all of v10's fields (same names and order) plus two of
@@ -160,9 +160,8 @@ Group 4 notes:
 * CmdStan 2.40's Newton optimizer fails on a bounded parameter (theta = 0.5,
   `lp__` = -1e100) with return code 0, in v10 and CmdstanJ alike. Not a layer
   issue; worth reporting upstream.
-* Open for group 7: notebooks also qualify names with the v10 module
-  (`StanSample.convert_a3d`, `StanSample.read_summary`), which needs either an
-  edit there or a `StanSample` alias exported by the layer.
+* Notebooks also qualify names with the v10 module
+  (`StanSample.convert_a3d`, `StanSample.read_summary`): settled in group 6.
 
 Group 5 notes:
 * `VariationalModel` and `DiagnoseModel` follow group 4's pattern: v10's
@@ -199,6 +198,35 @@ Group 5 notes:
   `InferenceData` type parameters above.
 * ADVI sometimes fails at a random seed (CmdStan returns 1); the tests pin
   seeds.
+
+Group 6 notes:
+* Fewer names ended up unsupported than question 1 planned, because the
+  scan of how they are used showed cheap ways to keep them:
+  * `matrix(table[, var])` is kept for `StanTable` (SR2StanPluto 06.3 uses
+    `matrix(read_samples(m), :a)`); other arguments (v10's `KeyedArray` and
+    `DimArray` methods) throw an `ArgumentError` naming `stan_variable`.
+  * `CmdStanModels` is again the abstract supertype of the five v10 models.
+  * `make_command()` returns CmdstanJ's `make` program.
+* Not supported: `make_string` and `set_make_string` throw an
+  `ArgumentError` naming `StanModel(…; cpp_options)`. v10 exported both but
+  never defined them, so they never worked.
+* `StanModelError`, `set_cmdstan_home!`: CmdstanJ's, re-exported.
+  `QuapResult` is CmdstanJ's type (fields `coef`, `vcov`, …, no `distr`);
+  v10 code never names it (scan), and `stan_quap` returns the private
+  `V10QuapResult` with v10's fields.
+* v10 package names: the layer exports `StanBase`, `StanSample`,
+  `StanOptimize`, `StanVariational`, `StanPathfinder`, `StanDiagnose` and
+  `StanQuap` as aliases of itself, so qualified calls (`StanSample.convert_a3d`
+  in 2 notebooks, `StanSample.read_summary` in a v10 test) work with only the
+  `using` line changed. The cost: these names cannot also be loaded as the
+  real v10 packages in the same session, which the layer replaces anyway.
+* v10's internal helpers reached that way are kept, unexported:
+  `StanSample.par` (rerunning `sm.cmds`, a v10 test), `StanBase.update_json_files`
+  (Cholesky notebook), `StanSample.extract` (2 test notebooks),
+  `StanSample.find_nested_columns` and `select_nested_column` (Nested-DataFrame
+  notebook).
+* Checked in a fresh environment with DataFrames, MCMCChains, InferenceObjects,
+  Distributions, StatsBase and Tables loaded: no export clashes.
 
 ## The v10 API to cover (37 names)
 

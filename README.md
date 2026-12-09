@@ -29,7 +29,11 @@ Status: **in progress**. `SampleModel`, `stan_sample`, `read_samples`
 `read_summary`, `stan_summary`, `describe`, `stan_quap` (with `sample(qm)`),
 the Optimize, Pathfinder, Variational and Diagnose trios,
 `create_pathfinder_profile_df`, `convert_a3d`, `stan_generate_quantities`,
-`available_chains`, `diagnose`, `inferencedata(model)` and `CMDSTAN_HOME`
-work; errors for the unsupported v10 names follow. See [planning_docs/plan.md](planning_docs/plan.md) for the
+`available_chains`, `diagnose`, `inferencedata(model)`, `CMDSTAN_HOME`,
+`CmdStanModels`, `matrix` (for tables) and `make_command` work, as do
+qualified calls such as `StanSample.convert_a3d` (the v10 package names are
+aliases of the layer). `make_string`/`set_make_string` and the `:particles`,
+`:keyedarray` and `:dimarray(s)` formats give an error naming the CmdstanJ way.
+Next: running `test/v10` and the notebooks. See [planning_docs/plan.md](planning_docs/plan.md) for the
 v10 names to cover, their CmdstanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
 scripts in [test/v10](test/v10) are the test cases it has to pass.

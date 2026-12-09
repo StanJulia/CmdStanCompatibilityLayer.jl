@@ -17,7 +17,7 @@ model holding v10's ADVI settings (`algorithm = :meanfield`, `iter`,
 `output_samples = 1000`, …, `num_chains = 4`). Use
 `StanModel(name, model; tmpdir)` with `stan(m, Variational(...); data)` instead.
 """
-mutable struct VariationalModel
+mutable struct VariationalModel <: CmdStanModels
     name::AbstractString
     model::AbstractString
 

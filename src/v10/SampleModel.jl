@@ -26,7 +26,7 @@ The fields are v10's (`name`, `model`, `tmpdir`, `output_base`,
 `num_chains`, `num_samples`, `num_warmups`, `delta`, …); settings set with
 `stan_sample` keywords stay on the model for later calls.
 """
-mutable struct SampleModel
+mutable struct SampleModel <: CmdStanModels
     name::AbstractString
     model::AbstractString
     num_threads::Int64

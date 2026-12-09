@@ -18,7 +18,7 @@ model holding v10's optimizer settings (`algorithm`, `init_alpha`, `tol_obj`,
 …, `iter`, `num_chains = 4`). Use `StanModel(name, model; tmpdir)` with
 `stan(m, Optimize(...); data)` instead.
 """
-mutable struct OptimizeModel
+mutable struct OptimizeModel <: CmdStanModels
     name::AbstractString
     model::AbstractString
     num_threads::Int64
