@@ -17,8 +17,8 @@ separate package for all v10 packages, not part of CmdstanJ.
 | Unchanged v10 scripts copied to `test/v10` (Stan.jl v10.9.0, `c800272`) | ✅ done, not run yet |
 | Usage scan of the teaching repos | ✅ done (below) |
 | Decide scope (below) | ✅ done |
-| Settle the remaining open question (6) | **next** |
-| Implement, group by group | open |
+| Settle the open questions | ✅ done |
+| Implement, group by group | **next** |
 | Run `test/v10` and the notebooks against the layer | open |
 
 ## The v10 API to cover (37 names)
@@ -103,7 +103,7 @@ position (`cnames[8] = "ess"`), which on CmdStan ≥ 2.36 labels the 95%
 column `ess`. The layer should map names (`mean`, `mcse`, `std`, `mad`, `5%`,
 `50%`, `95%`, `ess_bulk`, `ess_tail`, `r_hat`), not copy the bug.
 
-## Open questions (to settle step by step)
+## Questions (all settled)
 
 1. **Scope.** Settled 2026-12-08, from the scan:
    * Tier 1, done carefully: `SampleModel` (mutable, remembers its last run;
@@ -173,6 +173,17 @@ column `ess`. The layer should map names (`mean`, `mcse`, `std`, `mad`, `5%`,
    * CmdstanJ's own clashes were fixed there: `namedtuple` (NamedTupleTools)
      folded into `stan_variables`; `Laplace` (Distributions) documented;
      `quap` vs StatisticalRethinking's `quap(df)` fixed in StatisticalRethinking.
-6. **Registration and naming**: CmdstanJ will be registered as a new package
-   (decided; Stan.jl stays at v10). Register this layer next to it, or keep
-   it local?
+6. **Registration.** Settled 2026-12-09: keep the layer unregistered, on
+   GitHub. CmdstanJ itself is registered as a new package (Stan.jl stays at
+   v10).
+   * Why: the SR2StanPluto port (StatisticalRethinkingPluto, 31 notebooks)
+     went straight to CmdstanJ, with about ten call mappings and four helpers
+     in StatisticalRethinkingPlutoSupport; it never needed the layer. The
+     other teaching repos can be ported the same way, and v10 users can stay
+     on Stan.jl v10. A registered package is a permanent public promise
+     to keep v10's shapes working with every CmdstanJ release; an unregistered
+     one can still be registered later if real users ask for it.
+   * Users install it by URL (`Pkg.add(url = …)`) or a Git `[sources]` entry
+     (Julia ≥ 1.11).
+   * The migration guide (CmdstanJ's Documenter site) is the main migration
+     path, built from the port's mapping table; the layer is the fallback.
