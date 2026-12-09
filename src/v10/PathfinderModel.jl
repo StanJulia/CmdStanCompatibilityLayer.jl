@@ -139,24 +139,12 @@ function stan_pathfinder(m::PathfinderModel; kwargs...)
     m.num_threads > 1 && @info "Currently running StanPathfinder with num_threads>1 can lead to problematic results."
     refresh_stanmodel!(m)
 
-    n = m.num_chains
-    data = chain_input(data, n, "data")
-    inits = init === nothing ? fill(m.init == 2 ? nothing : m.init, n) :
-        chain_input(init, n, "init"; per_chain = true)
-    inits isa AbstractVector || (inits = fill(inits, n))
-
-    method = pathfinder_method(m)
     output = OutputSettings(
         refresh = m.refresh,
         sig_figs = m.sig_figs == -1 ? nothing : m.sig_figs,
         save_cmdstan_config = m.save_cmdstan_config)
-    runs = [stan(m.stanmodel, method; data, init = inits[i], seed = m.seed[i],
-                num_threads = m.num_threads == 1 ? nothing : m.num_threads,
-                output, async = true)
-            for i in 1:n]
-    fits = StanResult[fetch(r) for r in runs]
-    record_runs!(m, fits)
-    fits
+    v10_runs(m, pathfinder_method(m); data, init, init_bound = m.init, seeds = m.seed,
+        output, num_threads = m.num_threads == 1 ? nothing : m.num_threads)
 end
 
 pathfinder_method(m::PathfinderModel) = Pathfinder(

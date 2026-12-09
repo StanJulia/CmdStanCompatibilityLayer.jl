@@ -19,3 +19,8 @@ julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.add([\"DataF
 julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); for p in (\"StanOptimize\",\"StanPathfinder\",\"StanSample\",\"StanBase\"); Pkg.develop(path=\"$DEV/\$p\"); end; Pkg.add(\"DataFrames\"); include(\"$D/v10_opt_pf.jl\")"
 julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.develop(path=\"$DEV/CmdstanJCompatibilityLayer\"); Pkg.develop(path=\"$DEV/CmdstanJ\"); Pkg.add(\"DataFrames\"); include(\"$D/layer_opt_pf.jl\")"
 julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.add([\"DataFrames\",\"Distributions\"]); include(\"$D/compare_report.jl\")" "$D/compare_report.jl" "$D" opt_pf 2>&1 | grep -E "^(SAME|DIFF|   )"
+
+# Group 5 against StanVariational, StanDiagnose and StanSample
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); for p in (\"StanVariational\",\"StanDiagnose\",\"StanSample\",\"StanBase\"); Pkg.develop(path=\"$DEV/\$p\"); end; Pkg.add([\"DataFrames\",\"InferenceObjects\"]); include(\"$D/v10_g5.jl\")"
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.develop(path=\"$DEV/CmdstanJCompatibilityLayer\"); Pkg.develop(path=\"$DEV/CmdstanJ\"); Pkg.add([\"DataFrames\",\"InferenceObjects\"]); include(\"$D/layer_g5.jl\")"
+julia --startup-file=no -e "using Pkg; Pkg.activate(temp=true); Pkg.add([\"DataFrames\",\"Distributions\",\"InferenceObjects\"]); include(\"$D/compare_report.jl\")" "$D/compare_report.jl" "$D" g5 2>&1 | grep -E "^(SAME|DIFF|   )"

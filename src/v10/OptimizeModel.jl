@@ -127,21 +127,29 @@ function stan_optimize(m::OptimizeModel; kwargs...)
     init = get(kwargs, :init, nothing)
     store_keywords!(m, kwargs)
     refresh_stanmodel!(m)
+    fits = v10_runs(m, optimize_method(m); data, init, init_bound = m.init_bound,
+        seeds = m.seed == -1 ? nothing : m.seed .+ (0:m.num_chains-1),
+        output = OutputSettings(refresh = setting(m, :refresh)))
+    V10Runs(fits)
+end
+
+# v10's non-sampling models ran `num_chains` CmdStan processes of a method
+# without chains; here they are `num_chains` async `stan` calls. A failed
+# run throws (v10's `run` threw too).
+function v10_runs(m, method; data, init, init_bound = 2, seeds = nothing,
+        output = OutputSettings(), num_threads = nothing)
     n = m.num_chains
     data = chain_input(data, n, "data")
-    inits = init === nothing ? fill(m.init_bound == 2 ? nothing : m.init_bound, n) :
+    inits = init === nothing ? fill(init_bound == 2 ? nothing : init_bound, n) :
         chain_input(init, n, "init"; per_chain = true)
     inits isa AbstractVector || (inits = fill(inits, n))
-
-    method = optimize_method(m)
     runs = [stan(m.stanmodel, method; data, init = inits[i],
-                seed = m.seed == -1 ? nothing : m.seed + i - 1,
-                output = OutputSettings(refresh = setting(m, :refresh)),
-                async = true)
+                seed = seeds === nothing ? nothing : seeds[i],
+                output, num_threads, async = true)
             for i in 1:n]
     fits = StanResult[fetch(r) for r in runs]
     record_runs!(m, fits)
-    V10Runs(fits)
+    fits
 end
 
 # The settings v10 passed for the chosen algorithm (it left out the BFGS

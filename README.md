@@ -27,7 +27,9 @@ is retired once the teaching material has moved to CmdstanJ.
 Status: **in progress**. `SampleModel`, `stan_sample`, `read_samples`
 (all v10 formats except `:particles`, `:keyedarray` and `:dimarray(s)`),
 `read_summary`, `stan_summary`, `describe`, `stan_quap` (with `sample(qm)`),
-the Optimize and Pathfinder trios, `create_pathfinder_profile_df` and
-`convert_a3d` work; Variational, Diagnose and the other v10 names follow. See [planning_docs/plan.md](planning_docs/plan.md) for the
+the Optimize, Pathfinder, Variational and Diagnose trios,
+`create_pathfinder_profile_df`, `convert_a3d`, `stan_generate_quantities`,
+`available_chains`, `diagnose`, `inferencedata(model)` and `CMDSTAN_HOME`
+work; errors for the unsupported v10 names follow. See [planning_docs/plan.md](planning_docs/plan.md) for the
 v10 names to cover, their CmdstanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
 scripts in [test/v10](test/v10) are the test cases it has to pass.

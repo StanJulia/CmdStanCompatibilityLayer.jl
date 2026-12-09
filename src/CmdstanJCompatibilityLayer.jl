@@ -29,11 +29,19 @@ include("v10/summary.jl")
 include("v10/stan_quap.jl")
 include("v10/OptimizeModel.jl")
 include("v10/PathfinderModel.jl")
+include("v10/VariationalModel.jl")
+include("v10/DiagnoseModel.jl")
+include("v10/extras.jl")
+
+__init__() = init_cmdstan_home()
 
 export SampleModel, stan_sample, read_samples, read_summary, StanTable, describe,
     stan_quap, sample,
     OptimizeModel, stan_optimize, read_optimize,
     PathfinderModel, stan_pathfinder, read_pathfinder, create_pathfinder_profile_df,
-    convert_a3d
+    convert_a3d,
+    VariationalModel, stan_variational, read_variational,
+    DiagnoseModel, stan_diagnose,
+    stan_generate_quantities, available_chains, diagnose, CMDSTAN_HOME
 
 end # module

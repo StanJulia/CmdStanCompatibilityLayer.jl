@@ -29,8 +29,8 @@ separate package for all v10 packages, not part of CmdstanJ.
 | 2 | Reading results: `read_samples` (in-scope formats), `read_summary`, `stan_summary`, `describe`, the `getindex` method | ✅ done 2026-12-09 |
 | 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | ✅ done 2026-12-09 |
 | 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | ✅ done 2026-12-09 |
-| 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | **next** |
-| 6 | Unsupported names, each with an error naming the CmdstanJ way | open |
+| 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | ✅ done 2026-12-09 |
+| 6 | Unsupported names, each with an error naming the CmdstanJ way | **next** |
 | 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | open |
 
 Group 1 notes:
@@ -163,6 +163,42 @@ Group 4 notes:
 * Open for group 7: notebooks also qualify names with the v10 module
   (`StanSample.convert_a3d`, `StanSample.read_summary`), which needs either an
   edit there or a `StanSample` alias exported by the layer.
+
+Group 5 notes:
+* `VariationalModel` and `DiagnoseModel` follow group 4's pattern: v10's
+  fields and defaults plus `stanmodel` and `fits`; `num_chains` (4) async
+  runs through a shared `v10_runs` (also used by Optimize and Pathfinder now);
+  `seed + i - 1` per run; `success(rc)` works; a failed run throws.
+* `read_variational` gives `(a3d, cnames)` with the `output_samples` draws.
+  v10's first row was CmdStan's mean row and it dropped the last draw; the
+  mean is `variational_params(fit)`. `engaged = false` now turns adaptation
+  off (v10 then left out the `adapt` group, so CmdStan's default `true`
+  applied).
+* `read_diagnose(m::DiagnoseModel)` is a method of CmdstanJ's
+  `read_diagnose(file)`. It gives v10's `Dict` (`:stan_version`, `:lp`,
+  `:var_id`, `:value`, `:model`, `:finite_dif`, `:error`), with one entry
+  per run and parameter; v10 kept only each run's first parameter (the same
+  for one-parameter models). `stan_diagnose` passes `init` (v10 wrote it to
+  a file but never used it).
+* `stan_generate_quantities(m, id, chain)` runs `GenerateQuantities` on that
+  chain's CSV only and returns v10's `DataFrame` of the generated quantities
+  (`int` ones as `Int`, as CSV.jl inferred in v10). `available_chains(m)`
+  gives v10's `Dict(:chain, :suffix)`.
+* `diagnose(m)` prints `bin/diagnose`'s report (CmdstanJ's
+  `diagnose_report`) and returns `nothing`.
+* `inferencedata(m::SampleModel; include_warmup = m.save_warmup, …)` is a
+  method of CmdstanJ's `inferencedata`, on the last run; it needs
+  `using InferenceObjects` (a clear error otherwise). The same groups,
+  variables and sizes as v10; variables come in CSV order and `int`
+  variables stay `Int` (v10: `Dict` order, `Float64`).
+* `CMDSTAN_HOME` is a global set when the layer loads (`""` if CmdStan is
+  not found), as in v10. It does not follow a later `set_cmdstan_home!`
+  (CmdstanJ's, re-exported); use `cmdstan_home()`. No repo reads it.
+* Checked against real v10 (StanVariational 4.5.5, StanDiagnose 4.6.2,
+  StanSample) with `test/compare_v10/run.sh`: all items the same except the
+  `InferenceData` type parameters above.
+* ADVI sometimes fails at a random seed (CmdStan returns 1); the tests pin
+  seeds.
 
 ## The v10 API to cover (37 names)
 
