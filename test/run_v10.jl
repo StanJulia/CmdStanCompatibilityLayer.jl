@@ -12,11 +12,21 @@ function v10_source(path)
     join(lines)
 end
 
-"Include the v10 script at `path` in a fresh module, as `include` would."
-function run_v10(path)
+"""
+    run_v10(path; context = :(using DataFrames, Test))
+
+Include the v10 script at `path` in a fresh module, as `include` would, after
+evaluating `context` there (what v10's runtests.jl had loaded).
+"""
+function run_v10(path; context = :(using DataFrames, Test))
     path = abspath(path)
-    mod = Module(Symbol(splitext(basename(path))[1]))
+    # Not the script's own name: inside a module that name is the module, so
+    # `diagnose(sm)` in diagnose.jl would call the module.
+    mod = Module(Symbol("v10script_", splitext(basename(path))[1]))
     Core.eval(mod, :(include(p) = Base.include($mod, p)))
+    # v10's runtests.jl included every script in Main after
+    # `using DataFrames, Test`, and some scripts rely on that.
+    context === nothing || Core.eval(mod, context)
     cd(dirname(path)) do
         include_string(mod, v10_source(path), path)
     end

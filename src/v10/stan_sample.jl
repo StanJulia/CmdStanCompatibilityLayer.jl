@@ -75,7 +75,7 @@ end
 function refresh_stanmodel!(m)
     tmpdir = abspath(m.tmpdir)
     if tmpdir != m.stanmodel.tmpdir
-        m.stanmodel = StanModel(m.name, String(strip(m.model)); tmpdir)
+        m.stanmodel = StanModel(m.name, String(strip(m.model)); tmpdir, include_paths = [pwd()])
         m.exec_path = m.stanmodel.exec_path
     end
     m

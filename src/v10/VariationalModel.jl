@@ -63,7 +63,7 @@ function VariationalModel(name::AbstractString, model::AbstractString,
     Base.depwarn("`VariationalModel(name, model, tmpdir)` is deprecated; use " *
         "`StanModel(name, model; tmpdir)` and `stan(m, Variational(); data)`.",
         :VariationalModel)
-    sm = StanModel(name, String(strip(model)); tmpdir)
+    sm = StanModel(name, String(strip(model)); tmpdir, include_paths = [pwd()])
     d = VARIATIONAL_DEFAULTS
     VariationalModel(name, model, d.num_chains, d.num_threads, d.seed, d.refresh,
         d.init_bound, d.algorithm, d.iter, d.grad_samples, d.elbo_samples, d.eta,

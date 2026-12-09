@@ -6,12 +6,14 @@
 
 Deprecated v10 API: CmdStan's `stansummary` of the last run as a `DataFrame`,
 with v10's column names: `parameters` (Symbols), `mean`, `mcse`, `std`,
-`mad`, `5%`, `50%`, `95%`, `ess_bulk`, `ess_tail`, `ess_bulk/s`, `r_hat`.
+`mad`, `5%`, `50%`, `95%`, `ess_bulk`, `ess_tail`, `ess_bulk/s`, `r_hat`,
+and `ess` (the same as `ess_bulk`, for code written for older CmdStan).
 `printsummary = true` also prints `stansummary`'s report. Use
 `stan_summary(fit)` instead.
 
 Columns are mapped by name. v10 renamed them by position, which on
-CmdStan ≥ 2.36 labeled the 95% column `ess`; that is not reproduced.
+CmdStan ≥ 2.36 labeled the 95% column `ess`; that is not reproduced: `ess`
+is the effective sample size, as its name says, in the last column.
 """
 function read_summary(m::SampleModel, printsummary::Bool = false)
     Base.depwarn("`read_summary(m)` is deprecated; use `stan_summary(fit)`.", :read_summary)
@@ -25,6 +27,11 @@ function v10_summary(m::SampleModel; print::Bool = false)
     df = DataFrame(s)
     rename!(df, [n == "name" ? "parameters" : n == "StdDev" ? "std" : lowercase(n) for n in names(df)])
     df[!, :parameters] = Symbol.(df[!, :parameters])
+    # Scripts written for CmdStan < 2.36 read `ess`, the effective sample
+    # size. v10 put that name on the 95% column (stansummary's columns
+    # changed); here `ess` is added at the end as the bulk ESS, so column
+    # positions stay v10's.
+    "ess_bulk" in names(df) && !("ess" in names(df)) && (df[!, :ess] = df[!, :ess_bulk])
     df
 end
 

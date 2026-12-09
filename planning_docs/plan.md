@@ -14,12 +14,12 @@ separate package for all v10 packages, not part of CmdstanJ.
 | Step | State |
 |---|---|
 | Package skeleton, depends on local CmdstanJ | ✅ done |
-| Unchanged v10 scripts copied to `test/v10` (Stan.jl v10.9.0, `c800272`) | ✅ done, not run yet |
+| Unchanged v10 scripts copied to `test/v10` (Stan.jl v10.9.0, `c800272`) | ✅ done, run in group 7 |
 | Usage scan of the teaching repos | ✅ done (below) |
 | Decide scope (below) | ✅ done |
 | Settle the open questions | ✅ done |
 | Implement, group by group (below) | **in progress** |
-| Run `test/v10` and the notebooks against the layer | open |
+| Run `test/v10` and the notebooks against the layer | ✅ done 2026-12-09 (group 7) |
 
 ## Implementation groups
 
@@ -31,7 +31,7 @@ separate package for all v10 packages, not part of CmdstanJ.
 | 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | ✅ done 2026-12-09 |
 | 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | ✅ done 2026-12-09 |
 | 6 | Unsupported names, each with an error naming the CmdstanJ way | ✅ done 2026-12-09 |
-| 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | **next** |
+| 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | ✅ run 2026-12-09; one decision open (below) |
 
 Group 1 notes:
 * `SampleModel` has all of v10's fields (same names and order) plus two of
@@ -227,6 +227,57 @@ Group 6 notes:
   notebook).
 * Checked in a fresh environment with DataFrames, MCMCChains, InferenceObjects,
   Distributions, StatsBase and Tables loaded: no export clashes.
+
+Group 7 notes (acceptance, 2026-12-09):
+* `test/acceptance/run_v10_scripts.jl` runs each of the 59 scripts in
+  `test/v10` in its own process (environment `test/acceptance`), with only
+  its `using` lines rewritten; `results.md` lists the outcome per script.
+  `test/acceptance/run_notebooks.jl` does the same for a teaching repo's
+  Pluto notebooks, in a copy of that repo's environment with the v10
+  packages swapped for the layer (`results_SR2StanPluto.md`). Each script
+  runs with `using DataFrames, Test` loaded, as in v10's `runtests.jl`
+  (`waffle_divorce.jl` relies on it).
+* **v10 scripts: 44 pass, 11 fail, 4 skipped.** Every failure was rerun
+  unchanged under real v10 (StanSample 7.12 etc., same CmdStan 2.40):
+  * fail under v10 too (8): old Stan array syntax (`int y[N]`, rejected by
+    current stanc) in both `variational.jl`, `walkthrough1.jl` and
+    `chimpanzees_keyedarray.jl`; a model bug in `sr2_m14.6.jl`
+    (`array[2] vector[500]`); `test_LKJ.jl` calls `array(nd, :Omega)`,
+    which v10 never defined; `matrixinput_nt.jl` transposes its matrices
+    itself (an old workaround; current v10 writes them correctly);
+    `waffle_divorce.jl`'s `:particles` call errors in v10 as well;
+  * by design (3): `chimpanzees.jl` and `walkthrough2.jl` read `:particles`
+    (question 1), `input_array.jl` passes a different data set per chain
+    (group 1);
+  * skipped (4): the RedCardsStudy scripts need a 32 MB data file not copied
+    to `test/v10` (one is a long timing benchmark); `walkthrough3.jl` needs
+    GLMakie.
+* **SR2StanPluto notebooks: 16 of 23 pass.** Failures:
+  * `plot_model_coef(::Vector{SampleModel}, …)` (5 notebooks: 05.1, 05.3,
+    06.1, 06.2, 06.4): RegressionAndOtherStories and SR2StanPlutoSupport
+    define it for StanSample's `SampleModel`, attached only when the real
+    StanSample is loaded (Requires glue / a package extension). Same
+    situation as StatisticalRethinking's `precis`, `compare`, `waic`,
+    `psisloo` (question 5 scan). **Open decision:** extend those
+    libraries to also accept the layer's `SampleModel` (a weak dependency on
+    the layer), or port them to CmdstanJ results.
+  * 04.3 uses `:particles` (by design).
+  * 05.2 calls `describe(rc, …)` on `stan_sample`'s return value: fails under
+    v10 too (v10 returned a process); the notebook means `describe(m5_5_drafts, …)`.
+* Layer fixes found by these runs:
+  * `#include file.stan` in model code: v10 pasted the file in from the
+    current folder; v10 models now pass `include_paths = [pwd()]` to
+    `StanModel` (both `parse.jl` scripts).
+  * `read_summary` gets an `ess` column (= `ess_bulk`) at the end, for code
+    written for CmdStan < 2.36 (`bernoulli.jl` reads `df[…, :ess]`). The 95%
+    column keeps its name and v10's column positions are unchanged.
+  * Runner fixes: scripts ran in a module named after the file, so in
+    `diagnose.jl` the name `diagnose` was the module (also `dyes`,
+    `timings`, `inferencedata`); and stdout/stderr overwrote each other in
+    the logs.
+* Not run: ROSStanPluto, StanExampleNotebooks and StatisticalRethinking's
+  notebooks (the runner takes any repo: `julia run_notebooks.jl <repo>
+  <notebook folder>`).
 
 ## The v10 API to cover (37 names)
 

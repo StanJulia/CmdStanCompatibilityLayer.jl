@@ -25,6 +25,8 @@ model holding v10's sampler settings. Use
 The fields are v10's (`name`, `model`, `tmpdir`, `output_base`,
 `num_chains`, `num_samples`, `num_warmups`, `delta`, …); settings set with
 `stan_sample` keywords stay on the model for later calls.
+`#include file.stan` lines find their file in the current folder, as in v10
+(which pasted the file in itself).
 """
 mutable struct SampleModel <: CmdStanModels
     name::AbstractString
@@ -100,7 +102,7 @@ function SampleModel(name::AbstractString, model::AbstractString,
     Base.depwarn("`SampleModel(name, model, tmpdir)` is deprecated; use " *
         "`StanModel(name, model; tmpdir)` and `stan(m, Sample(); data)`.",
         :SampleModel)
-    sm = StanModel(name, String(strip(model)); tmpdir)
+    sm = StanModel(name, String(strip(model)); tmpdir, include_paths = [pwd()])
     d = SAMPLE_DEFAULTS
     SampleModel(name, model, d.num_threads,
         true, false, 1, 4, 4,

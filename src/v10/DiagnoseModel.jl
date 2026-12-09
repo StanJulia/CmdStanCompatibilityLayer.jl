@@ -52,7 +52,7 @@ function DiagnoseModel(name::AbstractString, model::AbstractString,
     Base.depwarn("`DiagnoseModel(name, model, tmpdir)` is deprecated; use " *
         "`StanModel(name, model; tmpdir)` and `stan(m, Diagnose(); data)`.",
         :DiagnoseModel)
-    sm = StanModel(name, String(strip(model)); tmpdir)
+    sm = StanModel(name, String(strip(model)); tmpdir, include_paths = [pwd()])
     d = DIAGNOSE_DEFAULTS
     DiagnoseModel(name, model, d.num_chains, d.num_threads, d.seed, d.refresh,
         d.init_bound, d.test, d.epsilon, d.error,

@@ -65,7 +65,7 @@ function OptimizeModel(name::AbstractString, model::AbstractString,
     Base.depwarn("`OptimizeModel(name, model, tmpdir)` is deprecated; use " *
         "`StanModel(name, model; tmpdir)` and `stan(m, Optimize(); data)`.",
         :OptimizeModel)
-    sm = StanModel(name, String(strip(model)); tmpdir)
+    sm = StanModel(name, String(strip(model)); tmpdir, include_paths = [pwd()])
     d = OPTIMIZE_DEFAULTS
     OptimizeModel(name, model, d.num_threads, d.num_cpp_chains,
         d.num_chains, d.seed, d.init_bound, d.refresh,

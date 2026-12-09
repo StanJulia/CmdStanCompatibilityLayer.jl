@@ -99,7 +99,8 @@ generated quantities {
     ss = read_summary(sm)
     @test ss isa DataFrame
     @test names(ss)[1:8] == ["parameters", "mean", "mcse", "std", "mad", "5%", "50%", "95%"]
-    @test "ess_bulk" in names(ss) && "r_hat" in names(ss) && !("ess" in names(ss))
+    @test "ess_bulk" in names(ss) && "r_hat" in names(ss)
+    @test names(ss)[end] == "ess" && isequal(ss.ess, ss.ess_bulk)   # NaN for constants
     @test eltype(ss.parameters) == Symbol && ss.parameters[1] == :lp__
     @test ss[findfirst(==(Symbol("M[2,1]")), ss.parameters), "mean"] == 4.0
     @test stan_summary(sm) === nothing

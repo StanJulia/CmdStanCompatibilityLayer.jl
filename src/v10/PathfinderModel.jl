@@ -77,7 +77,7 @@ function PathfinderModel(name::AbstractString, model::AbstractString,
     Base.depwarn("`PathfinderModel(name, model, tmpdir)` is deprecated; use " *
         "`StanModel(name, model; tmpdir)` and `stan(m, Pathfinder(); data)`.",
         :PathfinderModel)
-    sm = StanModel(name, String(strip(model)); tmpdir)
+    sm = StanModel(name, String(strip(model)); tmpdir, include_paths = [pwd()])
     d = PATHFINDER_DEFAULTS
     PathfinderModel(name, model,
         d.num_chains, d.init_alpha, d.tol_obj, d.tol_rel_obj, d.tol_grad,

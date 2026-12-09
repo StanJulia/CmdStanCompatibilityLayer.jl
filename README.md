@@ -34,6 +34,9 @@ the Optimize, Pathfinder, Variational and Diagnose trios,
 qualified calls such as `StanSample.convert_a3d` (the v10 package names are
 aliases of the layer). `make_string`/`set_make_string` and the `:particles`,
 `:keyedarray` and `:dimarray(s)` formats give an error naming the CmdstanJ way.
-Next: running `test/v10` and the notebooks. See [planning_docs/plan.md](planning_docs/plan.md) for the
+Acceptance (see `test/acceptance`): 44 of the 59 v10 scripts pass (the
+others fail under v10 too, use `:particles`, per-chain data, or need data
+not in the repo) and 16 of 23 SR2StanPluto notebooks (5 need
+`plot_model_coef` for the layer's `SampleModel` in the teaching libraries). See [planning_docs/plan.md](planning_docs/plan.md) for the
 v10 names to cover, their CmdstanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
 scripts in [test/v10](test/v10) are the test cases it has to pass.
