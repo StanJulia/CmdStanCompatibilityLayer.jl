@@ -31,7 +31,7 @@ separate package for all v10 packages, not part of CmdstanJ.
 | 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | ✅ done 2026-12-09 |
 | 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | ✅ done 2026-12-09 |
 | 6 | Unsupported names, each with an error naming the CmdstanJ way | ✅ done 2026-12-09 |
-| 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | ✅ run 2026-12-09; one decision open (below) |
+| 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | ✅ done 2026-12-09 |
 
 Group 1 notes:
 * `SampleModel` has all of v10's fields (same names and order) plus two of
@@ -258,9 +258,12 @@ Group 7 notes (acceptance, 2026-12-09):
     define it for StanSample's `SampleModel`, attached only when the real
     StanSample is loaded (Requires glue / a package extension). Same
     situation as StatisticalRethinking's `precis`, `compare`, `waic`,
-    `psisloo` (question 5 scan). **Open decision:** extend those
-    libraries to also accept the layer's `SampleModel` (a weak dependency on
-    the layer), or port them to CmdstanJ results.
+    `psisloo` (question 5 scan). Decided 2026-12-09: the layer's
+    `SampleModel` is the one to accept, but RegressionAndOtherStories,
+    SR2StanPlutoSupport and StatisticalRethinking are not changed for it, so
+    these 5 notebooks stay failing under the layer. If that changes: the
+    layer is unregistered, so the two registered libraries would hook it
+    through Requires (both already use it) rather than a weak dependency.
   * 04.3 uses `:particles` (by design).
   * 05.2 calls `describe(rc, …)` on `stan_sample`'s return value: fails under
     v10 too (v10 returned a process); the notebook means `describe(m5_5_drafts, …)`.
