@@ -1,19 +1,19 @@
-# CmdstanJCompatibilityLayer: plan
+# CmdStanJCompatibilityLayer: plan
 
 **Goal.** Existing v10 code runs unchanged after replacing
 `using StanSample` (or StanOptimize, StanVariational, StanPathfinder,
-StanDiagnose, StanQuap, StanBase) with `using CmdstanJCompatibilityLayer`.
+StanDiagnose, StanQuap, StanBase) with `using CmdStanJCompatibilityLayer`.
 Every v10 function emits a `Base.depwarn` (shown when deprecation warnings
-are on) naming its CmdstanJ replacement.
+are on) naming its CmdStanJ replacement.
 
-Decided 2026-12-08 (see CmdstanJ's `planning_docs/plan.md`, phase 5): one
-separate package for all v10 packages, not part of CmdstanJ.
+Decided 2026-12-08 (see CmdStanJ's `planning_docs/plan.md`, phase 5): one
+separate package for all v10 packages, not part of CmdStanJ.
 
 ## Status
 
 | Step | State |
 |---|---|
-| Package skeleton, depends on local CmdstanJ | ✅ done |
+| Package skeleton, depends on local CmdStanJ | ✅ done |
 | Unchanged v10 scripts copied to `test/v10` (Stan.jl v10.9.0, `c800272`) | ✅ done, run in group 7 |
 | Usage scan of the teaching repos | ✅ done (below) |
 | Decide scope (below) | ✅ done |
@@ -30,12 +30,12 @@ separate package for all v10 packages, not part of CmdstanJ.
 | 3 | `stan_quap` (`(qm, sm, om)`, `distr`) | ✅ done 2026-12-09 |
 | 4 | Optimize and Pathfinder trios, `convert_a3d`, `create_pathfinder_profile_df` | ✅ done 2026-12-09 |
 | 5 | Other Tier 2 names: Variational, Diagnose, `stan_generate_quantities`, `diagnose`, `inferencedata(model)`, `available_chains`, `CMDSTAN_HOME`, `set_cmdstan_home!` | ✅ done 2026-12-09 |
-| 6 | Unsupported names, each with an error naming the CmdstanJ way | ✅ done 2026-12-09 |
+| 6 | Unsupported names, each with an error naming the CmdStanJ way | ✅ done 2026-12-09 |
 | 7 | Acceptance: all of `test/v10` and the original SR2StanPluto notebooks | ✅ done 2026-12-09 |
 
 Group 1 notes:
 * `SampleModel` has all of v10's fields (same names and order) plus two of
-  its own: `stanmodel` (the CmdstanJ `StanModel`) and `fit` (the last
+  its own: `stanmodel` (the CmdStanJ `StanModel`) and `fit` (the last
   `StanResult`). The constructor compiles, as in v10; `tmpdir` is passed to
   `StanModel`, so `tmpdir`, `output_base`, `exec_path`, `sample_file`,
   `log_file` and `cmds` point to real files.
@@ -45,7 +45,7 @@ Group 1 notes:
   itself kept them on the model but only passed the keywords of the current
   call to CmdStan (except chain counts); the layer follows the settled
   fidelity rule instead.
-* `stan_sample` returns the `StanResult`: CmdstanJ already defines
+* `stan_sample` returns the `StanResult`: CmdStanJ already defines
   `success(::StanResult)`, so no wrapper type is needed. A failed run throws.
 * If code points `sm.tmpdir` elsewhere (v10's `bernoulli2.jl` does this on a
   `deepcopy`), the next run uses a `StanModel` in that folder.
@@ -55,10 +55,10 @@ Group 1 notes:
   `test/v10/test/Examples-Test-Cases/MatrixInput/input_array.jl` relies on
   different per-chain data and fails on this until decided otherwise.
 * `test/run_v10.jl` runs a v10 script with only its `using`/`import` lines
-  rewritten to `CmdstanJCompatibilityLayer`.
+  rewritten to `CmdStanJCompatibilityLayer`.
 
 Group 2 notes:
-* `read_samples` builds every format from CmdstanJ's `draws(fit; warmup)`
+* `read_samples` builds every format from CmdStanJ's `draws(fit; warmup)`
   and `column_names(fit)`, the same draws × columns × chains array v10 read
   itself, following v10's converters: `:table`/`:tables` (a `StanTable`
   type, Tables.jl), `:array`, `:dataframe`/`:dataframes`,
@@ -68,11 +68,11 @@ Group 2 notes:
   `chains`, `start` and `:table`'s `return_internals` as in v10. Saved
   warmup draws are included, as in v10.
 * `:particles`, `:keyedarray`, `:dimarray(s)` throw an `ArgumentError`
-  showing the CmdstanJ way (group 6's errors, done here for these formats).
+  showing the CmdStanJ way (group 6's errors, done here for these formats).
 * Better than v10, on purpose: complex variables work in the NamedTuple
   formats, and `:namedtuple` works for matrices (v10 threw
   `DimensionMismatch`). Field order follows the CSV (v10's was a `Dict`'s).
-* `read_summary(m)`, `stan_summary(m, print)` (a method of CmdstanJ's
+* `read_summary(m)`, `stan_summary(m, print)` (a method of CmdStanJ's
   `stan_summary`, returns `nothing`), `describe(m; showall)`,
   `describe(m, params; digits = 2)` (v10 always rounded to 2, ignoring
   `digits`), `df["param", "stat"]` (also with Symbols), and v10's
@@ -85,12 +85,12 @@ Group 2 notes:
   and element types for every format, internals variants and
   `describe(m, params)`. Differences: the summary's `95%` column (the
   documented exception) and `:namedtuple` on a matrix (v10 errored).
-* Found on the way, fixed in CmdstanJ (`7236a83`): `stan_summary` cut quoted
+* Found on the way, fixed in CmdStanJ (`7236a83`): `stan_summary` cut quoted
   matrix names (`"M[1,2]"`) and shifted their values one column.
 
 Group 3 notes:
 * `stan_quap(name, model; data, init, kwargs...)` follows v10's recipe, not
-  CmdstanJ's `quap` (Optimize + Laplace): 4 optimizations (async CmdstanJ
+  CmdStanJ's `quap` (Optimize + Laplace): 4 optimizations (async CmdStanJ
   runs), then `stan_sample` on a `SampleModel` in the same `tmpdir`; `vcov`
   is the covariance of the draws about the first optimum, over the program's
   `parameters` (from `stanc --info`; v10 parsed the source with a regex).
@@ -108,7 +108,7 @@ Group 3 notes:
   * `sample(qm, count)` uses standard deviations; v10 passed variances (and
     iterated the whole `Diagonal`).
   * Failures still return v10's `nothing`s, but with a warning saying why;
-    CmdstanJ's data check (an `ArgumentError` before CmdStan starts) counts as
+    CmdStanJ's data check (an `ArgumentError` before CmdStan starts) counts as
     an optimization failure. With `seed`, the optimizations use `seed + i - 1`.
 * New dependencies: Distributions, StatsBase, Statistics, LinearAlgebra.
 * Checked against real v10 (StanQuap) with `test/compare_v10/run.sh` on a
@@ -120,7 +120,7 @@ Group 3 notes:
 
 Group 4 notes:
 * `OptimizeModel` and `PathfinderModel` have v10's fields (names, order,
-  defaults) plus `stanmodel` and `fits` (the CmdstanJ results of the last
+  defaults) plus `stanmodel` and `fits` (the CmdStanJ results of the last
   run). Keywords are stored on the model as for `SampleModel` (shared
   `store_keywords!`).
 * `stan_optimize` runs `num_chains` (4) optimizations, async, as v10 ran 4
@@ -158,7 +158,7 @@ Group 4 notes:
   (`m.file` was appended to on every call), so `read_pathfinder` gave zeros
   for chain 2.
 * CmdStan 2.40's Newton optimizer fails on a bounded parameter (theta = 0.5,
-  `lp__` = -1e100) with return code 0, in v10 and CmdstanJ alike. Not a layer
+  `lp__` = -1e100) with return code 0, in v10 and CmdStanJ alike. Not a layer
   issue; worth reporting upstream.
 * Notebooks also qualify names with the v10 module
   (`StanSample.convert_a3d`, `StanSample.read_summary`): settled in group 6.
@@ -173,7 +173,7 @@ Group 5 notes:
   mean is `variational_params(fit)`. `engaged = false` now turns adaptation
   off (v10 then left out the `adapt` group, so CmdStan's default `true`
   applied).
-* `read_diagnose(m::DiagnoseModel)` is a method of CmdstanJ's
+* `read_diagnose(m::DiagnoseModel)` is a method of CmdStanJ's
   `read_diagnose(file)`. It gives v10's `Dict` (`:stan_version`, `:lp`,
   `:var_id`, `:value`, `:model`, `:finite_dif`, `:error`), with one entry
   per run and parameter; v10 kept only each run's first parameter (the same
@@ -183,16 +183,16 @@ Group 5 notes:
   chain's CSV only and returns v10's `DataFrame` of the generated quantities
   (`int` ones as `Int`, as CSV.jl inferred in v10). `available_chains(m)`
   gives v10's `Dict(:chain, :suffix)`.
-* `diagnose(m)` prints `bin/diagnose`'s report (CmdstanJ's
+* `diagnose(m)` prints `bin/diagnose`'s report (CmdStanJ's
   `diagnose_report`) and returns `nothing`.
 * `inferencedata(m::SampleModel; include_warmup = m.save_warmup, …)` is a
-  method of CmdstanJ's `inferencedata`, on the last run; it needs
+  method of CmdStanJ's `inferencedata`, on the last run; it needs
   `using InferenceObjects` (a clear error otherwise). The same groups,
   variables and sizes as v10; variables come in CSV order and `int`
   variables stay `Int` (v10: `Dict` order, `Float64`).
 * `CMDSTAN_HOME` is a global set when the layer loads (`""` if CmdStan is
   not found), as in v10. It does not follow a later `set_cmdstan_home!`
-  (CmdstanJ's, re-exported); use `cmdstan_home()`. No repo reads it.
+  (CmdStanJ's, re-exported); use `cmdstan_home()`. No repo reads it.
 * Checked against real v10 (StanVariational 4.5.5, StanDiagnose 4.6.2,
   StanSample) with `test/compare_v10/run.sh`: all items the same except the
   `InferenceData` type parameters above.
@@ -206,12 +206,12 @@ Group 6 notes:
     `matrix(read_samples(m), :a)`); other arguments (v10's `KeyedArray` and
     `DimArray` methods) throw an `ArgumentError` naming `stan_variable`.
   * `CmdStanModels` is again the abstract supertype of the five v10 models.
-  * `make_command()` returns CmdstanJ's `make` program.
+  * `make_command()` returns CmdStanJ's `make` program.
 * Not supported: `make_string` and `set_make_string` throw an
   `ArgumentError` naming `StanModel(…; cpp_options)`. v10 exported both but
   never defined them, so they never worked.
-* `StanModelError`, `set_cmdstan_home!`: CmdstanJ's, re-exported.
-  `QuapResult` is CmdstanJ's type (fields `coef`, `vcov`, …, no `distr`);
+* `StanModelError`, `set_cmdstan_home!`: CmdStanJ's, re-exported.
+  `QuapResult` is CmdStanJ's type (fields `coef`, `vcov`, …, no `distr`);
   v10 code never names it (scan), and `stan_quap` returns the private
   `V10QuapResult` with v10's fields.
 * v10 package names: the layer exports `StanBase`, `StanSample`,
@@ -284,7 +284,7 @@ Group 7 notes (acceptance, 2026-12-09):
 
 ## The v10 API to cover (37 names)
 
-| v10 package | Name | CmdstanJ equivalent | Notes |
+| v10 package | Name | CmdStanJ equivalent | Notes |
 |---|---|---|---|
 | StanBase | `CMDSTAN_HOME` | `cmdstan_home()` | a global in v10 |
 | StanBase | `set_cmdstan_home!` | `set_cmdstan_home!` | same name; re-export |
@@ -315,12 +315,12 @@ Group 7 notes (acceptance, 2026-12-09):
 `:namedtuples`, `:permuted_namedtuples`, `:table`, `:tables`, `:mcmcchains`,
 `:keyedarray`, `:dimarray`, `:dimarrays`, `:particles`.
 
-CmdstanJ covers the first ten through its readers and extensions. Layouts
-differ: CmdstanJ puts draws first (settled), v10's `:namedtuple` put
+CmdStanJ covers the first ten through its readers and extensions. Layouts
+differ: CmdStanJ puts draws first (settled), v10's `:namedtuple` put
 dimensions first, so the layer permutes (`permutedims(x, (2:ndims(x)..., 1))`)
 to return v10's layout. `:keyedarray` (AxisKeys),
 `:dimarray`/`:dimarrays` (DimensionalData) and `:particles`
-(MonteCarloMeasurements) are not in CmdstanJ; here they would be package
+(MonteCarloMeasurements) are not in CmdStanJ; here they would be package
 extensions of this package.
 
 ## Usage scan (2026-12-08)
@@ -357,7 +357,7 @@ Fields read on a `SampleModel`: `.name` 4, `.output_base` 2, `.tmpdir` 1,
 **StatisticalRethinking is a library on top of v10**, not only notebooks:
 `precis`, `psisloo`, `waic` and `compare` dispatch on `SampleModel`, and
 `stan_axiskeys.jl` uses `read_samples(model, :keyedarray)`. It needs either
-this layer's `SampleModel` or a port to CmdstanJ results.
+this layer's `SampleModel` or a port to CmdStanJ results.
 
 Fidelity note: v10's `read_summary` renames stansummary's columns by
 position (`cnames[8] = "ess"`), which on CmdStan ≥ 2.36 labels the 95%
@@ -378,12 +378,12 @@ column `ess`. The layer should map names (`mean`, `mcse`, `std`, `mad`, `5%`,
      `convert_a3d` for Pathfinder output, `create_pathfinder_profile_df`;
      also the unused Variational/Diagnose trios, `stan_generate_quantities`,
      `diagnose`, `set_cmdstan_home!`, as they cost little.
-   * Not supported, with a clear error naming the CmdstanJ way:
-     * `:particles`: the error shows building them from CmdstanJ draws, e.g.
+   * Not supported, with a clear error naming the CmdStanJ way:
+     * `:particles`: the error shows building them from CmdStanJ draws, e.g.
        `Particles(stan_variable(fit, :b))` with MonteCarloMeasurements loaded
        by the user; the notebooks that use it (9 files) switch over.
      * `:keyedarray`: StatisticalRethinking's `stan_axiskeys.jl` is ported to
-       CmdstanJ results instead.
+       CmdStanJ results instead.
      * `:dimarray(s)` (one demo notebook), `matrix`,
        `make_string`/`set_make_string`, `CmdStanModels`.
    * `use_json` is accepted and ignored with a warning.
@@ -409,7 +409,7 @@ column `ess`. The layer should map names (`mean`, `mcse`, `std`, `mad`, `5%`,
      output, exact summary statistics (these change with CmdStan).
    * Deprecations: `Base.depwarn`, quiet unless deprecation warnings are on
      (as in `Pkg.test`), so notebooks stay clean; the README and migration
-     guide point to the CmdstanJ API.
+     guide point to the CmdStanJ API.
    * Acceptance: the `test/v10` scripts pass with only their `using` line
      changed, and the teaching notebooks run.
 3. **Formats needing dropped packages** (`:keyedarray`, `:dimarray(s)`,
@@ -418,33 +418,33 @@ column `ess`. The layer should map names (`mean`, `mcse`, `std`, `mad`, `5%`,
    StatisticalRethinking (`Particles(n, qm.distr)`), so needed: a Distributions
    extension (or dependency) of this layer.
 5. **Name clashes.** Settled 2026-12-08:
-   * The layer re-exports CmdstanJ, so one `using` gives both APIs and code
+   * The layer re-exports CmdStanJ, so one `using` gives both APIs and code
      can migrate call by call.
    * Shared names are one function each: v10 forms are extra methods of
-     CmdstanJ's functions, chosen by argument type
-     (`CmdstanJ.stan_summary(m::SampleModel)`,
-     `CmdstanJ.inferencedata(m::SampleModel)`,
-     `CmdstanJ.read_diagnose(m::DiagnoseModel)`); `set_cmdstan_home!` and
-     `StanModelError` are CmdstanJ's own.
+     CmdStanJ's functions, chosen by argument type
+     (`CmdStanJ.stan_summary(m::SampleModel)`,
+     `CmdStanJ.inferencedata(m::SampleModel)`,
+     `CmdStanJ.read_diagnose(m::DiagnoseModel)`); `set_cmdstan_home!` and
+     `StanModelError` are CmdStanJ's own.
    * v10's quap result is a private type of the layer (no code names
-     `QuapResult`; CmdstanJ's `QuapResult` is the exported one).
+     `QuapResult`; CmdStanJ's `QuapResult` is the exported one).
    * `describe(sm)` is a method of `DataFrames.describe` for the layer's
      `SampleModel`; the `getindex(df::DataFrame, "param", "stat")` method is
      kept (type piracy, required by fidelity, only in this layer).
-   * CmdstanJ's own clashes were fixed there: `namedtuple` (NamedTupleTools)
+   * CmdStanJ's own clashes were fixed there: `namedtuple` (NamedTupleTools)
      folded into `stan_variables`; `Laplace` (Distributions) documented;
      `quap` vs StatisticalRethinking's `quap(df)` fixed in StatisticalRethinking.
 6. **Registration.** Settled 2026-12-09: keep the layer unregistered, on
-   GitHub. CmdstanJ itself is registered as a new package (Stan.jl stays at
+   GitHub. CmdStanJ itself is registered as a new package (Stan.jl stays at
    v10).
    * Why: the SR2StanPluto port (StatisticalRethinkingPluto, 31 notebooks)
-     went straight to CmdstanJ, with about ten call mappings and four helpers
+     went straight to CmdStanJ, with about ten call mappings and four helpers
      in StatisticalRethinkingPlutoSupport; it never needed the layer. The
      other teaching repos can be ported the same way, and v10 users can stay
      on Stan.jl v10. A registered package is a permanent public promise
-     to keep v10's shapes working with every CmdstanJ release; an unregistered
+     to keep v10's shapes working with every CmdStanJ release; an unregistered
      one can still be registered later if real users ask for it.
    * Users install it by URL (`Pkg.add(url = …)`) or a Git `[sources]` entry
      (Julia ≥ 1.11).
-   * The migration guide (CmdstanJ's Documenter site) is the main migration
+   * The migration guide (CmdStanJ's Documenter site) is the main migration
      path, built from the port's mapping table; the layer is the fallback.

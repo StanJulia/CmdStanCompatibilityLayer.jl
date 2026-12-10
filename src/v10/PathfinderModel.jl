@@ -63,7 +63,7 @@ mutable struct PathfinderModel <: CmdStanModels
     profile_file::Vector{String}
     cmdstan_home::AbstractString
 
-    # Not in v10: the CmdstanJ model, and the results of the last run (one
+    # Not in v10: the CmdStanJ model, and the results of the last run (one
     # per chain).
     stanmodel::StanModel
     fits::Vector{StanResult}
@@ -96,7 +96,7 @@ v10_defaults(::PathfinderModel) = PATHFINDER_DEFAULTS
 Base.show(io::IO, m::PathfinderModel) = print(io, "PathfinderModel(\"", m.name, "\")")
 
 function Base.show(io::IO, ::MIME"text/plain", m::PathfinderModel)
-    println(io, "PathfinderModel \"", m.name, "\" (v10 API on CmdstanJ)")
+    println(io, "PathfinderModel \"", m.name, "\" (v10 API on CmdStanJ)")
     println(io, "  tmpdir     = ", m.tmpdir)
     println(io, "  num_chains = ", m.num_chains, ", seed = ", m.seed)
     println(io, "  num_paths  = ", m.num_paths, ", num_draws = ", m.num_draws,
@@ -117,7 +117,7 @@ Keywords are v10's (`num_chains`, `num_paths`, `num_draws`,
 `Int` (used for every run) or a vector with one seed per run; a new
 `num_chains` draws new random seeds, as in v10.
 
-Returns one CmdstanJ result per run, so v10's `all(success.(rc))` works.
+Returns one CmdStanJ result per run, so v10's `all(success.(rc))` works.
 v10 returned the commands and ran them in that `success.(rc)`; here the runs
 are done when `stan_pathfinder` returns, and a failed run throws an error
 with the end of CmdStan's output.
@@ -162,14 +162,14 @@ pathfinder_method(m::PathfinderModel) = Pathfinder(
 Deprecated v10 API: the draws of the last `stan_pathfinder(m; …)` as
 `a3d[draws, columns, runs]` (`Float64`) and the column names
 (`"lp_approx__"`, `"lp__"`, `"path__"`, then the variables). Use `draws(pf)`
-and `column_names(pf)` on a CmdstanJ result instead.
+and `column_names(pf)` on a CmdStanJ result instead.
 
 Pass the result to `convert_a3d(a3d, cnames, Val(:dataframe))` for other
 formats, as in v10.
 """
 function read_pathfinder(m::PathfinderModel)
     Base.depwarn("`read_pathfinder(m)` is deprecated; use `draws(pf)` and " *
-        "`column_names(pf)` on a CmdstanJ `Pathfinder` result.", :read_pathfinder)
+        "`column_names(pf)` on a CmdStanJ `Pathfinder` result.", :read_pathfinder)
     isempty(m.fits) && throw(ArgumentError(
         "PathfinderModel `$(m.name)` has no results yet: run stan_pathfinder(m; data) first"))
     a3d = cat((draws(f) for f in m.fits)...; dims = 3)
@@ -183,11 +183,11 @@ Deprecated v10 API: for each run of the last `stan_pathfinder(m; …)`, a
 `DataFrame` with one row per path, read from CmdStan's log: the columns
 `initial_density`, `best_iter`, `elbo`, `evaluations` and the last
 iteration's `iter`, `log_prob`, `dx`, `grad`, `alpha`, `alpha0`, `evals`,
-`ELBO`, `Best_ELBO`. CmdstanJ has no replacement; the log is
+`ELBO`, `Best_ELBO`. CmdStanJ has no replacement; the log is
 `pf.log_files[1]`.
 """
 function create_pathfinder_profile_df(m::PathfinderModel)
-    Base.depwarn("`create_pathfinder_profile_df(m)` is deprecated; CmdstanJ keeps " *
+    Base.depwarn("`create_pathfinder_profile_df(m)` is deprecated; CmdStanJ keeps " *
         "CmdStan's log in `pf.log_files`.", :create_pathfinder_profile_df)
     isempty(m.fits) && throw(ArgumentError(
         "PathfinderModel `$(m.name)` has no results yet: run stan_pathfinder(m; data) first"))

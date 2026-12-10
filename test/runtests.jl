@@ -1,8 +1,8 @@
-using CmdstanJCompatibilityLayer, Test
+using CmdStanJCompatibilityLayer, Test
 
-@testset "CmdstanJCompatibilityLayer" begin
-    @test isdefined(CmdstanJCompatibilityLayer, :CmdstanJ)
-    @test isdefined(CmdstanJCompatibilityLayer, :stan)    # CmdstanJ is re-exported
+@testset "CmdStanJCompatibilityLayer" begin
+    @test isdefined(CmdStanJCompatibilityLayer, :CmdStanJ)
+    @test isdefined(CmdStanJCompatibilityLayer, :stan)    # CmdStanJ is re-exported
     include("test_sample_model.jl")
     include("test_read_samples.jl")
     include("test_stan_quap.jl")

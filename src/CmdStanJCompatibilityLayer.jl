@@ -1,20 +1,20 @@
 """
-    CmdstanJCompatibilityLayer
+    CmdStanJCompatibilityLayer
 
 The StanJulia v10 API (StanBase, StanSample, StanOptimize, StanVariational,
-StanPathfinder, StanDiagnose, StanQuap) re-implemented on top of CmdstanJ,
-so existing code can move to CmdstanJ step by step.
+StanPathfinder, StanDiagnose, StanQuap) re-implemented on top of CmdStanJ,
+so existing code can move to CmdStanJ step by step.
 
 Replace `using StanSample` (or any of the other v10 packages) with
-`using CmdstanJCompatibilityLayer`. Each v10 function warns once that it is
-deprecated and names its CmdstanJ replacement.
+`using CmdStanJCompatibilityLayer`. Each v10 function warns once that it is
+deprecated and names its CmdStanJ replacement.
 
 Coverage is tracked in `planning_docs/plan.md`.
 """
-module CmdstanJCompatibilityLayer
+module CmdStanJCompatibilityLayer
 
 using Reexport
-@reexport using CmdstanJ
+@reexport using CmdStanJ
 using DataFrames: DataFrames, DataFrame, select!, rename!, Not
 import Tables
 import StatsBase

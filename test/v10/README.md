@@ -8,7 +8,7 @@ and not the 32 MB `RedCardData.csv`.
 
 These are the compatibility layer's test cases: once the layer is in place,
 each script should run with `using StanSample` (and the other v10 package
-names) resolved to `CmdstanJCompatibilityLayer`. They are not run yet.
+names) resolved to `CmdStanJCompatibilityLayer`. They are not run yet.
 
-The same examples, rewritten for the CmdstanJ API, are in the
-CmdstanJExamples package.
+The same examples, rewritten for the CmdStanJ API, are in the
+CmdStanJExamples package.

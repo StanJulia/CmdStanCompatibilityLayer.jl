@@ -1,4 +1,4 @@
-using CmdstanJCompatibilityLayer, DataFrames, InferenceObjects, Serialization
+using CmdStanJCompatibilityLayer, DataFrames, InferenceObjects, Serialization
 include(joinpath(@__DIR__, "g5_model.jl"))
 f = (; stan_variational, read_variational, stan_diagnose, read_diagnose, stan_sample,
     available_chains, stan_generate_quantities, diagnose, inferencedata, CMDSTAN_HOME)

@@ -1,8 +1,8 @@
-# CmdstanJCompatibilityLayer
+# CmdStanJCompatibilityLayer
 
 The StanJulia **v10 API** (StanBase, StanSample, StanOptimize,
 StanVariational, StanPathfinder, StanDiagnose, StanQuap), re-implemented on
-top of [CmdstanJ](../CmdstanJ), the single package that drives every CmdStan
+top of [CmdStanJ](../CmdStanJ), the single package that drives every CmdStan
 method.
 
 To move existing code, change
@@ -14,15 +14,15 @@ using StanSample        # or StanOptimize, StanQuap, …
 to
 
 ```julia
-using CmdstanJCompatibilityLayer
+using CmdStanJCompatibilityLayer
 ```
 
 and keep the rest. Each v10 function warns (once) that it is deprecated and
-names the CmdstanJ call to use instead. Code can then move to the new API one
+names the CmdStanJ call to use instead. Code can then move to the new API one
 call at a time.
 
 This package is meant to be temporary: it will not get new features, and it
-is retired once the teaching material has moved to CmdstanJ.
+is retired once the teaching material has moved to CmdStanJ.
 
 Status: **in progress**. `SampleModel`, `stan_sample`, `read_samples`
 (all v10 formats except `:particles`, `:keyedarray` and `:dimarray(s)`),
@@ -33,28 +33,28 @@ the Optimize, Pathfinder, Variational and Diagnose trios,
 `CmdStanModels`, `matrix` (for tables) and `make_command` work, as do
 qualified calls such as `StanSample.convert_a3d` (the v10 package names are
 aliases of the layer). `make_string`/`set_make_string` and the `:particles`,
-`:keyedarray` and `:dimarray(s)` formats give an error naming the CmdstanJ way.
+`:keyedarray` and `:dimarray(s)` formats give an error naming the CmdStanJ way.
 Acceptance (see `test/acceptance`): 44 of the 59 v10 scripts pass (the
 others fail under v10 too, use `:particles`, per-chain data, or need data
 not in the repo) and 16 of 23 SR2StanPluto notebooks (5 need
 `plot_model_coef` for the layer's `SampleModel` in the teaching libraries). See [planning_docs/plan.md](planning_docs/plan.md) for the
-v10 names to cover, their CmdstanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
+v10 names to cover, their CmdStanJ equivalents and the implementation groups. The unchanged Stan.jl v10 example and test
 scripts in [test/v10](test/v10) are the test cases it has to pass.
 
 ## Installation
 
 The layer is not registered (and is not meant to be), so install it from
-GitHub. CmdstanJ comes first, as long as it is not registered either: Pkg
+GitHub. CmdStanJ comes first, as long as it is not registered either: Pkg
 looks up the layer's dependencies in the registry.
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJ.jl")
-Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJCompatibilityLayer.jl")
+Pkg.add(url = "https://github.com/CmdStanJ/CmdStanJ.jl")
+Pkg.add(url = "https://github.com/CmdStanJ/CmdStanJCompatibilityLayer.jl")
 ```
 
 Then change `using StanSample` (or any other v10 package) to
-`using CmdstanJCompatibilityLayer`.
+`using CmdStanJCompatibilityLayer`.
 
 ## License
 

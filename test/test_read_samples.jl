@@ -88,10 +88,10 @@ generated quantities {
     sm.save_warmup = false
     stan_sample(sm; data = Dict("N" => 3), num_samples = 20, num_warmups = 1000, num_chains = 2, seed = 1)
 
-    # Unsupported and unknown formats name the CmdstanJ way
+    # Unsupported and unknown formats name the CmdStanJ way
     for f in (:particles, :keyedarray, :dimarray, :dimarrays)
         err = try read_samples(sm, f) catch e; e end
-        @test err isa ArgumentError && occursin("CmdstanJ", err.msg)
+        @test err isa ArgumentError && occursin("CmdStanJ", err.msg)
     end
     @test_throws ArgumentError read_samples(sm, :nonsense)
 

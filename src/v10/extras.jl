@@ -23,7 +23,7 @@ end
 
 Deprecated v10 API: `Dict(:chain => [1, 2, …], :suffix => ["1", "2", …])`,
 the chains of `m` as `stan_generate_quantities` takes them. Use
-`fit.output_files` on a CmdstanJ result instead.
+`fit.output_files` on a CmdStanJ result instead.
 """
 function available_chains(m::SampleModel)
     Base.depwarn("`available_chains(m)` is deprecated; use `fit.output_files`.",
@@ -82,7 +82,7 @@ function diagnose(m::SampleModel)
         :diagnose)
     m.fit === nothing && throw(ArgumentError(
         "SampleModel `$(m.name)` has no draws yet: run stan_sample(m; data) first"))
-    print(CmdstanJ.diagnose_report(m.fit))
+    print(CmdStanJ.diagnose_report(m.fit))
     nothing
 end
 
@@ -92,15 +92,15 @@ end
                   kwargs...)
 
 Deprecated v10 API: an `InferenceData` of the last `stan_sample(m; …)` run
-(needs `using InferenceObjects`). Use `inferencedata(fit; …)` on the CmdstanJ
+(needs `using InferenceObjects`). Use `inferencedata(fit; …)` on the CmdStanJ
 result instead; it takes the same keywords.
 """
-function CmdstanJ.inferencedata(m::SampleModel; include_warmup::Bool = m.save_warmup, kwargs...)
+function CmdStanJ.inferencedata(m::SampleModel; include_warmup::Bool = m.save_warmup, kwargs...)
     Base.depwarn("`inferencedata(m::SampleModel)` is deprecated; use `inferencedata(fit)`.",
         :inferencedata)
     m.fit === nothing && throw(ArgumentError(
         "SampleModel `$(m.name)` has no draws yet: run stan_sample(m; data) first"))
-    Base.get_extension(CmdstanJ, :InferenceObjectsExt) === nothing && throw(ArgumentError(
+    Base.get_extension(CmdStanJ, :InferenceObjectsExt) === nothing && throw(ArgumentError(
         "inferencedata needs InferenceObjects: run `using InferenceObjects` first"))
-    CmdstanJ.inferencedata(m.fit; include_warmup, kwargs...)
+    CmdStanJ.inferencedata(m.fit; include_warmup, kwargs...)
 end

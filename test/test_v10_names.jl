@@ -29,12 +29,12 @@ const MAT_DATA = (N = 5, y = [0.1, -0.3, 0.4, 0.2, 0.0])
     @test_throws ArgumentError make_string()
     @test_throws ArgumentError set_make_string("x")
     @test make_command() in ("make", "mingw32-make")
-    @test StanModelError === CmdstanJ.StanModelError
+    @test StanModelError === CmdStanJ.StanModelError
 
     # v10 module names
     for M in (StanBase, StanSample, StanOptimize, StanVariational, StanPathfinder,
               StanDiagnose, StanQuap)
-        @test M === CmdstanJCompatibilityLayer
+        @test M === CmdStanJCompatibilityLayer
     end
     @test StanSample.read_summary(sm) isa DataFrame
     a3d = StanSample.convert_a3d(read_samples(sm, :array), names(st), Val(:dataframe))

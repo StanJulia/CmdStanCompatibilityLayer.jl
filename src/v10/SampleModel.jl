@@ -1,5 +1,5 @@
 # v10's SampleModel (StanSample): a mutable model that holds the sampler
-# settings and remembers its last run. Here it wraps a CmdstanJ `StanModel`.
+# settings and remembers its last run. Here it wraps a CmdStanJ `StanModel`.
 
 # v10's defaults for the settings `stan_sample` passes to CmdStan. A setting
 # equal to its default is left out of the command, so CmdStan's own default
@@ -92,7 +92,7 @@ mutable struct SampleModel <: CmdStanModels
     show_logging::Bool
     save_diagnostics::Bool
 
-    # Not in v10: the CmdstanJ model, and the result of the last run.
+    # Not in v10: the CmdStanJ model, and the result of the last run.
     stanmodel::StanModel
     fit::Union{Nothing,StanResult}
 end
@@ -127,7 +127,7 @@ function Base.show(io::IO, m::SampleModel)
 end
 
 function Base.show(io::IO, ::MIME"text/plain", m::SampleModel)
-    println(io, "SampleModel \"", m.name, "\" (v10 API on CmdstanJ)")
+    println(io, "SampleModel \"", m.name, "\" (v10 API on CmdStanJ)")
     println(io, "  tmpdir      = ", m.tmpdir)
     println(io, "  num_chains  = ", m.num_chains)
     println(io, "  num_samples = ", m.num_samples, ", num_warmups = ", m.num_warmups,

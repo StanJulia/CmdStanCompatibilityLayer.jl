@@ -54,7 +54,7 @@ mutable struct OptimizeModel <: CmdStanModels
     diagnostic_file::Vector{String}
     cmdstan_home::AbstractString
 
-    # Not in v10: the CmdstanJ model, and the results of the last run (one
+    # Not in v10: the CmdStanJ model, and the results of the last run (one
     # per optimization).
     stanmodel::StanModel
     fits::Vector{StanResult}
@@ -81,7 +81,7 @@ v10_defaults(::OptimizeModel) = OPTIMIZE_DEFAULTS
 Base.show(io::IO, m::OptimizeModel) = print(io, "OptimizeModel(\"", m.name, "\")")
 
 function Base.show(io::IO, ::MIME"text/plain", m::OptimizeModel)
-    println(io, "OptimizeModel \"", m.name, "\" (v10 API on CmdstanJ)")
+    println(io, "OptimizeModel \"", m.name, "\" (v10 API on CmdStanJ)")
     println(io, "  tmpdir     = ", m.tmpdir)
     println(io, "  num_chains = ", m.num_chains, ", seed = ", m.seed)
     println(io, "  algorithm  = :", m.algorithm, ", iter = ", m.iter)
@@ -92,7 +92,7 @@ end
 """
     V10Runs
 
-What v10's `stan_optimize` returns here: the CmdstanJ results of its
+What v10's `stan_optimize` returns here: the CmdStanJ results of its
 optimizations. `success(rc)` is true when all of them succeeded (v10
 returned the process, for the same check).
 """
@@ -193,11 +193,11 @@ Deprecated v10 API: the results of the last `stan_optimize(m; …)`.
 `optim` is a `Dict` with, for each CSV column (`"lp__"`, `"theta"`,
 `"b.1"`, …), a `Vector{Float64}` with one value per optimization (all saved
 iterations with `save_iterations = true`), and `:stan_version`. `cnames` are
-the column names. Use `stan_variables(opt)` on a CmdstanJ result instead.
+the column names. Use `stan_variables(opt)` on a CmdStanJ result instead.
 """
 function read_optimize(m::OptimizeModel)
     Base.depwarn("`read_optimize(m)` is deprecated; use `stan_variables(opt)` or " *
-        "`draws(opt)` on a CmdstanJ `Optimize` result.", :read_optimize)
+        "`draws(opt)` on a CmdStanJ `Optimize` result.", :read_optimize)
     isempty(m.fits) && throw(ArgumentError(
         "OptimizeModel `$(m.name)` has no results yet: run stan_optimize(m; data) first"))
     cnames = String.(column_names(first(m.fits)))

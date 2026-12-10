@@ -1,4 +1,4 @@
-using CmdstanJCompatibilityLayer, DataFrames, Tables, MCMCChains, Serialization
+using CmdStanJCompatibilityLayer, DataFrames, Tables, MCMCChains, Serialization
 include(joinpath(@__DIR__, "model.jl"))
 sm = SampleModel("cmp", SRC, mktempdir())
 rc = stan_sample(sm; data = DATA, num_samples = 20, seed = 1)
