@@ -49,7 +49,7 @@ looks up the layer's dependencies in the registry.
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJ")
+Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJ.jl")
 Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJCompatibilityLayer")
 ```
 
