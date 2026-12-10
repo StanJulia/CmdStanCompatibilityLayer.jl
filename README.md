@@ -50,7 +50,7 @@ looks up the layer's dependencies in the registry.
 ```julia
 using Pkg
 Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJ.jl")
-Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJCompatibilityLayer")
+Pkg.add(url = "https://github.com/CmdstanJ/CmdstanJCompatibilityLayer.jl")
 ```
 
 Then change `using StanSample` (or any other v10 package) to
