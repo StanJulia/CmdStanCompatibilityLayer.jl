@@ -2,7 +2,7 @@
 
 The StanJulia **v10 API** (StanBase, StanSample, StanOptimize,
 StanVariational, StanPathfinder, StanDiagnose, StanQuap), re-implemented on
-top of [CmdStan.jl](../CmdStan), the single package that drives every CmdStan
+top of [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl), the single package that drives every CmdStan
 method.
 
 To move existing code, change
@@ -44,12 +44,10 @@ scripts in [test/v10](test/v10) are the test cases it has to pass.
 ## Installation
 
 The layer is not registered (and is not meant to be), so install it from
-GitHub. CmdStan.jl comes first, as long as its version 7 is not registered: Pkg
-looks up the layer's dependencies in the registry.
+GitHub:
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/StanJulia/CmdStan.jl")
 Pkg.add(url = "https://github.com/StanJulia/CmdStanCompatibilityLayer.jl")
 ```
 

@@ -4,8 +4,7 @@
 #   julia run_notebooks.jl ~/.julia/dev/SR2StanPluto notebooks/SR2 [pattern]
 #
 # The environment is the repo's own Project.toml and Manifest.toml (copied to
-# envs/<repo>), with the v10 packages removed and the layer and CmdStan.jl
-# added. In each notebook only the `using`/`import` lines of v10 packages are
+# envs/<repo>), with the v10 packages removed and the layer added. In each notebook only the `using`/`import` lines of v10 packages are
 # rewritten (by ../run_v10.jl), and the notebook's own `Pkg.activate(...)` /
 # `Pkg.instantiate()` are dropped so it runs in that environment.
 # Logs go to logs/<repo>/, a summary to results_<repo>.md.
@@ -15,7 +14,6 @@ using Pkg
 const HERE = @__DIR__
 const RUNNER = normpath(joinpath(HERE, "..", "run_v10.jl"))
 const LAYER = normpath(joinpath(HERE, "..", ".."))
-const CMDSTAN_JL = normpath(joinpath(LAYER, "..", "CmdStan"))
 const V10_PKGS = ["StanSample", "StanQuap", "StanOptimize", "StanPathfinder",
     "StanVariational", "StanDiagnose", "StanBase"]
 const PARALLEL = 3
@@ -36,7 +34,7 @@ if !isfile(joinpath(env, "Project.toml"))
     Pkg.activate(env)
     present = filter(p -> haskey(Pkg.project().dependencies, p), V10_PKGS)
     isempty(present) || Pkg.rm(present)
-    Pkg.develop([PackageSpec(path = CMDSTAN_JL), PackageSpec(path = LAYER)])
+    Pkg.develop(path = LAYER)
     Pkg.instantiate()
     Pkg.precompile()
 end
