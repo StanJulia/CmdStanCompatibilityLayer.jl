@@ -33,7 +33,7 @@ end
     @test Set(keys(d)) == Set([:stan_version, :lp, :var_id, :value, :model, :finite_dif, :error])
     @test length(d[:lp]) == 4 && d[:var_id] == [0, 0, 0, 0]
     @test all(abs.(d[:error]) .< 1e-6)
-    @test read_diagnose(dm.fits[1].output_files[1]).gradients isa NamedTuple   # CmdStanJ's method
+    @test read_diagnose(dm.fits[1].output_files[1]).gradients isa NamedTuple   # CmdStan.jl's method
     rc = stan_diagnose(dm; data = BERN_GQ_DATA, init = (theta = 0.3,), num_chains = 1)
     @test read_diagnose(dm)[:value] ≈ [log(0.3 / 0.7)] atol = 1e-5
 end

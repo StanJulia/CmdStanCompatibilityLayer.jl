@@ -52,7 +52,7 @@ mutable struct VariationalModel <: CmdStanModels
     diagnostic_file::Vector{String}
     cmdstan_home::AbstractString
 
-    # Not in v10: the CmdStanJ model, and the results of the last run (one
+    # Not in v10: the CmdStan.jl model, and the results of the last run (one
     # per chain).
     stanmodel::StanModel
     fits::Vector{StanResult}
@@ -78,7 +78,7 @@ v10_defaults(::VariationalModel) = VARIATIONAL_DEFAULTS
 Base.show(io::IO, m::VariationalModel) = print(io, "VariationalModel(\"", m.name, "\")")
 
 function Base.show(io::IO, ::MIME"text/plain", m::VariationalModel)
-    println(io, "VariationalModel \"", m.name, "\" (v10 API on CmdStanJ)")
+    println(io, "VariationalModel \"", m.name, "\" (v10 API on CmdStan.jl)")
     println(io, "  tmpdir     = ", m.tmpdir)
     println(io, "  num_chains = ", m.num_chains, ", seed = ", m.seed)
     println(io, "  algorithm  = :", m.algorithm, ", iter = ", m.iter,
@@ -125,7 +125,7 @@ end
 Deprecated v10 API: the draws of the last `stan_variational(m; …)` as
 `a3d[draws, columns, runs]` (`Float64`) and the column names (`"lp__"`,
 `"log_p__"`, `"log_g__"`, then the variables). Use `draws(vi)` and
-`variational_params(vi)` on a CmdStanJ result instead.
+`variational_params(vi)` on a CmdStan.jl result instead.
 
 The rows are the `output_samples` draws. v10's first row was the mean of the
 approximation (CmdStan's first output row) and it left out the last draw;
@@ -133,7 +133,7 @@ the mean is `variational_params(m.fits[1])` here.
 """
 function read_variational(m::VariationalModel)
     Base.depwarn("`read_variational(m)` is deprecated; use `draws(vi)` and " *
-        "`variational_params(vi)` on a CmdStanJ `Variational` result.", :read_variational)
+        "`variational_params(vi)` on a CmdStan.jl `Variational` result.", :read_variational)
     isempty(m.fits) && throw(ArgumentError(
         "VariationalModel `$(m.name)` has no results yet: run stan_variational(m; data) first"))
     a3d = cat((draws(f) for f in m.fits)...; dims = 3)

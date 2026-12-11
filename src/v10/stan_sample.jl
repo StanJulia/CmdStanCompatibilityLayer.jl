@@ -16,9 +16,9 @@ Keywords are v10's (`num_samples`, `num_warmups`, `save_warmup`, `thin`,
 `seed`, `delta`, `max_depth`, `num_chains`, …). Each one is stored on `m`
 and kept for later calls. `use_cpp_chains`, `num_cpp_chains`,
 `num_julia_chains` and `check_num_chains` are accepted, but the chains run
-CmdStanJ's way (in parallel). `use_json = false` is ignored with a warning.
+CmdStan.jl's way (in parallel). `use_json = false` is ignored with a warning.
 
-Returns the CmdStanJ `StanResult`, so v10's `success(rc)` works. A failed run
+Returns the CmdStan.jl `StanResult`, so v10's `success(rc)` works. A failed run
 throws an error, with the end of CmdStan's output.
 """
 function stan_sample(m::SampleModel; kwargs...)
@@ -71,7 +71,7 @@ function handle_keywords!(m::SampleModel, kwargs)
 end
 
 # v10 code sometimes points `m.tmpdir` somewhere else (e.g. a copy made with
-# `deepcopy`); then use a CmdStanJ model in that folder (from the build cache).
+# `deepcopy`); then use a CmdStan.jl model in that folder (from the build cache).
 function refresh_stanmodel!(m)
     tmpdir = abspath(m.tmpdir)
     if tmpdir != m.stanmodel.tmpdir
@@ -90,7 +90,7 @@ function store_keywords!(m, kwargs; skip = (:data, :init))
         if k === :diagnostics && hasfield(T, :save_diagnostics)
             m.save_diagnostics = v
         elseif k === :use_json
-            v || @warn "use_json = false is ignored: CmdStanJ always writes JSON input files."
+            v || @warn "use_json = false is ignored: CmdStan.jl always writes JSON input files."
         elseif k in EXCLUDED_KEYWORDS
             @warn "Keyword \"$k\" not allowed. Ignored."
         elseif hasfield(T, k)
@@ -138,7 +138,7 @@ end
 
 is_input(x) = x isa Union{AbstractDict,NamedTuple}
 
-# v10 took a vector of data sets (or inits), one per chain. CmdStanJ takes
+# v10 took a vector of data sets (or inits), one per chain. CmdStan.jl takes
 # one data set for all chains, and a vector of inits.
 function chain_input(x, num_chains, what; per_chain = false)
     x isa AbstractVector && !isempty(x) && all(is_input, x) || return x
@@ -149,5 +149,5 @@ function chain_input(x, num_chains, what; per_chain = false)
     (per_chain || all(==(first(x)), x)) && return per_chain ? x : first(x)
     throw(ArgumentError(
         "per-chain data (a different data set for each chain) is not supported: " *
-        "CmdStanJ pools all chains as one posterior. Run one `stan` call per data set."))
+        "CmdStan.jl pools all chains as one posterior. Run one `stan` call per data set."))
 end

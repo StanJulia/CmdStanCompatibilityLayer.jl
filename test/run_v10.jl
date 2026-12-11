@@ -1,5 +1,5 @@
 # Run an unchanged Stan.jl v10 script against the layer: `using StanSample`
-# (and the other v10 package names) become `using CmdStanJCompatibilityLayer`,
+# (and the other v10 package names) become `using CmdStanCompatibilityLayer`,
 # nothing else changes.
 
 const V10_PACKAGES = r"\b(StanSample|StanOptimize|StanVariational|StanPathfinder|StanDiagnose|StanQuap|StanBase)\b"
@@ -7,7 +7,7 @@ const V10_PACKAGES = r"\b(StanSample|StanOptimize|StanVariational|StanPathfinder
 function v10_source(path)
     lines = map(eachline(path; keep = true)) do line
         occursin(r"^\s*(using|import)\b", line) ?
-            replace(line, V10_PACKAGES => "CmdStanJCompatibilityLayer") : line
+            replace(line, V10_PACKAGES => "CmdStanCompatibilityLayer") : line
     end
     join(lines)
 end

@@ -15,7 +15,7 @@ generated quantities { real twice = 2 * mu; }
 @testset "stan_quap" begin
     # One parameter: Normal, as in SR2StanPluto chapter 2
     qm, sm, om = stan_quap("m2_1s", M2_1; data = (W = 6, L = 3), init = (p = 0.5,))
-    @test qm isa CmdStanJCompatibilityLayer.V10QuapResult && sm isa SampleModel
+    @test qm isa CmdStanCompatibilityLayer.V10QuapResult && sm isa SampleModel
     @test keys(qm.coef) == (:p,) && qm.params == [:p]
     @test qm.coef.p ≈ 6 / 9 atol = 1e-3
     @test qm.converged
@@ -33,7 +33,7 @@ generated quantities { real twice = 2 * mu; }
     h = [151.8, 139.7, 136.5, 156.8, 145.4, 163.8, 149.2, 168.9, 148.0, 165.0]
     q4, m4, o4 = stan_quap("m4_1s", M4_1; data = (N = length(h), h),
         init = (mu = 150.0, sigma = 10.0, b = [0.0, 0.0]), seed = 3)
-    @test qm isa CmdStanJCompatibilityLayer.V10QuapResult
+    @test qm isa CmdStanCompatibilityLayer.V10QuapResult
     @test q4.params == [:mu, :sigma, Symbol("b.1"), Symbol("b.2")]
     @test keys(q4.coef) == Tuple(q4.params)
     @test q4.distr isa MvNormal && length(q4.distr) == 4 && mean(q4.distr) == collect(values(q4.coef))

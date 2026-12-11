@@ -2,7 +2,7 @@
 # and an MCMC sample, returned as (qm, sm, (optim = …, cnames = …)).
 
 """
-v10's quap result (StanQuap's `QuapResult`; private here, as CmdStanJ exports
+v10's quap result (StanQuap's `QuapResult`; private here, as CmdStan.jl exports
 its own `QuapResult`).
 
 * `coef`: MAP estimates of the parameters, a `NamedTuple` (`a`, `Symbol("b.1")`, …)
@@ -20,7 +20,7 @@ struct V10QuapResult{N<:NamedTuple} <: StatsBase.StatisticalModel
 end
 
 function Base.show(io::IO, ::MIME"text/plain", q::V10QuapResult)
-    println(io, "QuapResult (v10, CmdStanJCompatibilityLayer)")
+    println(io, "QuapResult (v10, CmdStanCompatibilityLayer)")
     println(io, "  coef = ", q.coef)
     println(io, "  converged = ", q.converged)
     print(io, "  distr = ", q.distr)
@@ -71,7 +71,7 @@ function stan_quap(name::AbstractString, model::AbstractString; kwargs...)
         return (nothing, nothing, nothing)
     end
     if !all(success, results)
-        @warn "stan_quap: optimization failed:\n" * sprint(showerror, CmdStanJ.run_error(first(filter(!success, results))))
+        @warn "stan_quap: optimization failed:\n" * sprint(showerror, CmdStan.run_error(first(filter(!success, results))))
         return (nothing, nothing, nothing)
     end
 
@@ -120,14 +120,14 @@ the standard deviation from `diag(qm.vcov)` (v10 passed the variance instead).
 """
 function StatsBase.sample(qm::V10QuapResult; nsamples::Int = 4000)
     Base.depwarn("`sample(qm)` is deprecated; use `stan_variables(q.laplace)` of " *
-        "CmdStanJ's `quap`.", :sample)
+        "CmdStan.jl's `quap`.", :sample)
     x = rand(qm.distr, nsamples)
     DataFrame([p => (x isa AbstractVector ? x : x[i, :]) for (i, p) in enumerate(qm.params)])
 end
 
 function StatsBase.sample(qm::V10QuapResult, count::Int)
     Base.depwarn("`sample(qm, count)` is deprecated; use `stan_variables(q.laplace)` of " *
-        "CmdStanJ's `quap`.", :sample)
+        "CmdStan.jl's `quap`.", :sample)
     sds = sqrt.(diag(qm.vcov))
     DataFrame([p => rand(Normal(m, s), count) for (p, m, s) in zip(qm.params, values(qm.coef), sds)])
 end

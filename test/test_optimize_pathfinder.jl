@@ -24,7 +24,7 @@ const BERNOULLI_DATA = Dict("N" => 10, "y" => [0, 1, 0, 1, 0, 0, 0, 0, 0, 1])
     rc = stan_optimize(om; data = BERNOULLI_DATA, algorithm = :bfgs, seed = 7, num_chains = 2)
     @test om.algorithm == :bfgs && om.seed == 7 && length(rc) == 2
     @test length(read_optimize(om)[1]["theta"]) == 2
-    @test CmdStanJCompatibilityLayer.optimize_method(om).algorithm === :bfgs
+    @test CmdStanCompatibilityLayer.optimize_method(om).algorithm === :bfgs
 
     # A failed run throws, as v10's run did.
     @test_throws Exception stan_optimize(OptimizeModel("bern_o2", BERNOULLI); data = Dict("N" => 2))

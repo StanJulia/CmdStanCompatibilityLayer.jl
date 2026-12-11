@@ -41,7 +41,7 @@ mutable struct DiagnoseModel <: CmdStanModels
     diagnostic_file::Vector{String}
     cmdstan_home::AbstractString
 
-    # Not in v10: the CmdStanJ model, and the results of the last run (one
+    # Not in v10: the CmdStan.jl model, and the results of the last run (one
     # per chain).
     stanmodel::StanModel
     fits::Vector{StanResult}
@@ -66,7 +66,7 @@ v10_defaults(::DiagnoseModel) = DIAGNOSE_DEFAULTS
 Base.show(io::IO, m::DiagnoseModel) = print(io, "DiagnoseModel(\"", m.name, "\")")
 
 function Base.show(io::IO, ::MIME"text/plain", m::DiagnoseModel)
-    println(io, "DiagnoseModel \"", m.name, "\" (v10 API on CmdStanJ)")
+    println(io, "DiagnoseModel \"", m.name, "\" (v10 API on CmdStan.jl)")
     println(io, "  tmpdir     = ", m.tmpdir)
     println(io, "  num_chains = ", m.num_chains, ", seed = ", m.seed)
     println(io, "  epsilon    = ", m.epsilon, ", error = ", m.error)
@@ -106,10 +106,10 @@ Deprecated v10 API: the gradient checks of the last `stan_diagnose(m; …)`,
 as v10's `Dict` with `:stan_version` and the vectors `:lp`, `:var_id`,
 `:value`, `:model`, `:finite_dif` and `:error`: one entry per run and
 parameter (v10 kept only the first parameter of each run), `:lp` repeated
-for each parameter. Use `table(d)` on a CmdStanJ `Diagnose` result instead.
+for each parameter. Use `table(d)` on a CmdStan.jl `Diagnose` result instead.
 """
-function CmdStanJ.read_diagnose(m::DiagnoseModel)
-    Base.depwarn("`read_diagnose(m)` is deprecated; use `table(d)` on a CmdStanJ " *
+function CmdStan.read_diagnose(m::DiagnoseModel)
+    Base.depwarn("`read_diagnose(m)` is deprecated; use `table(d)` on a CmdStan.jl " *
         "`Diagnose` result.", :read_diagnose)
     isempty(m.fits) && throw(ArgumentError(
         "DiagnoseModel `$(m.name)` has no results yet: run stan_diagnose(m; data) first"))

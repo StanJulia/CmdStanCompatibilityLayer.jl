@@ -42,7 +42,7 @@ Deprecated v10 API: run `stansummary` on the last run, printing its report
 when `printsummary = true`. Returns `nothing`, as in v10; `read_summary(m)`
 gives the table. Use `stan_summary(fit; print = true)` instead.
 """
-function CmdStanJ.stan_summary(m::SampleModel, printsummary::Bool = false)
+function CmdStan.stan_summary(m::SampleModel, printsummary::Bool = false)
     Base.depwarn("`stan_summary(m)` is deprecated; use `stan_summary(fit; print = true)`.",
         :stan_summary)
     v10_summary(m; print = printsummary)

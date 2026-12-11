@@ -1,5 +1,5 @@
 # The remaining v10 names: small helpers that are kept, the names that are
-# not supported (each with an error showing the CmdStanJ way), and aliases
+# not supported (each with an error showing the CmdStan.jl way), and aliases
 # for v10's module names (`StanSample.convert_a3d(…)`).
 
 # --- kept ------------------------------------------------------------------------------
@@ -31,19 +31,19 @@ end
 
 matrix(x, args...) = throw(ArgumentError(
     "matrix(::$(typeof(x)), …) is not supported: v10's matrix worked on StanTable, " *
-    "KeyedArray and DimArray results. Use stan_variable(fit, :name) on a CmdStanJ result."))
+    "KeyedArray and DimArray results. Use stan_variable(fit, :name) on a CmdStan.jl result."))
 
 """
     make_command()
 
 Deprecated v10 API (StanBase): the `make` program used to build models
-(`"make"`, `"mingw32-make"` on Windows). CmdStanJ builds models itself, in
+(`"make"`, `"mingw32-make"` on Windows). CmdStan.jl builds models itself, in
 `StanModel`.
 """
 function make_command()
-    Base.depwarn("`make_command()` is deprecated; CmdStanJ builds models in `StanModel`.",
+    Base.depwarn("`make_command()` is deprecated; CmdStan.jl builds models in `StanModel`.",
         :make_command)
-    CmdStanJ.make_command()
+    CmdStan.make_command()
 end
 
 """
@@ -63,14 +63,14 @@ par(cmd::Base.AbstractCmd) = cmd
 Deprecated v10 API (StanBase, internal): write `input` (a `Dict` or
 `NamedTuple`, or a vector with one per chain) to
 `<output_base>_<part>_<i>.json` for each chain, as CmdStan reads it, and add
-the files to `m.data_file` (or `m.init_file`). CmdStanJ writes input files
+the files to `m.data_file` (or `m.init_file`). CmdStan.jl writes input files
 itself in `stan`.
 """
 function update_json_files(m, input, num_chains, part = "data")
     files = part == "data" ? m.data_file : m.init_file
     for i in 1:num_chains
         x = input isa AbstractVector ? input[min(i, length(input))] : input
-        push!(files, CmdStanJ.write_input(x, m.output_base * "_$(part)_$i.json"))
+        push!(files, CmdStan.write_input(x, m.output_base * "_$(part)_$i.json"))
     end
     files
 end
@@ -116,7 +116,7 @@ end
 
 v10 exported these names (StanSample) but never defined them. Build options
 are `StanModel(name, code; cpp_options = Dict("STAN_THREADS" => true))` in
-CmdStanJ.
+CmdStan.jl.
 """
 function make_string(args...; kwargs...)
     throw(ArgumentError("make_string is not supported (v10 exported it but never defined it). " *

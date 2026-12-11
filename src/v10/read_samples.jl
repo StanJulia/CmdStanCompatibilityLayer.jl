@@ -1,7 +1,7 @@
-# v10's read_samples (StanSample), built on CmdStanJ's draws of the last run.
+# v10's read_samples (StanSample), built on CmdStan.jl's draws of the last run.
 #
 # v10 read every format from one array a3d[draws, columns, chains] plus the
-# CSV column names ("b.1", "M.1.2"). CmdStanJ's `draws(fit)` and
+# CSV column names ("b.1", "M.1.2"). CmdStan.jl's `draws(fit)` and
 # `column_names(fit)` give exactly that, so the converters below follow v10's
 # own code to keep its shapes, names and element types.
 
@@ -9,23 +9,23 @@
 const V10_FORMATS = (:table, :tables, :array, :namedtuple, :namedtuples,
     :permuted_namedtuples, :dataframe, :dataframes, :nesteddataframe, :mcmcchains)
 
-"v10 formats that need packages CmdStanJ left out, with what to use instead."
+"v10 formats that need packages CmdStan.jl left out, with what to use instead."
 const UNSUPPORTED_FORMATS = Dict(
     :particles => """
-        read_samples(m, :particles) needed MonteCarloMeasurements, which CmdStanJ does not
-        use. Build Particles from CmdStanJ draws instead, with MonteCarloMeasurements loaded:
+        read_samples(m, :particles) needed MonteCarloMeasurements, which CmdStan.jl does not
+        use. Build Particles from CmdStan.jl draws instead, with MonteCarloMeasurements loaded:
             fit = m.fit                                  # or stan(model, Sample(); data)
             Particles(stan_variable(fit, :sigma))        # a scalar
             Particles(stan_variable(fit, :b))            # a vector: one Particles per element""",
     :keyedarray => """
-        read_samples(m, :keyedarray) needed AxisKeys, which CmdStanJ does not use.
+        read_samples(m, :keyedarray) needed AxisKeys, which CmdStan.jl does not use.
         Use draws(m.fit) (draws × columns × chains) with column_names(m.fit),
         or stan_variables(m.fit; by_chain = true).""",
     :dimarray => """
-        read_samples(m, :dimarray) needed DimensionalData, which CmdStanJ does not use.
+        read_samples(m, :dimarray) needed DimensionalData, which CmdStan.jl does not use.
         Use draws(m.fit) with column_names(m.fit), or stan_variables(m.fit).""",
     :dimarrays => """
-        read_samples(m, :dimarrays) needed DimensionalData, which CmdStanJ does not use.
+        read_samples(m, :dimarrays) needed DimensionalData, which CmdStan.jl does not use.
         Use draws(m.fit) with column_names(m.fit), or stan_variables(m.fit; by_chain = true).""",
 )
 
@@ -60,7 +60,7 @@ Values are `Float64`, also for variables declared `int`; `treedepth__` and
 and `chains` selects chains (e.g. `chains = [2, 4]`).
 
 `:particles`, `:keyedarray` and `:dimarray(s)` are not supported; the error
-shows the CmdStanJ way. Use instead: `stan_variables(fit)`, `draws(fit)`,
+shows the CmdStan.jl way. Use instead: `stan_variables(fit)`, `draws(fit)`,
 `DataFrame(fit)`, `Chains(fit)`.
 """
 function read_samples(m::SampleModel, format::Symbol = :table;
@@ -72,7 +72,7 @@ function read_samples(m::SampleModel, format::Symbol = :table;
         return_internals::Bool = false,
         kwargs...)
     Base.depwarn("`read_samples(m, format)` is deprecated; use `stan_variables(fit)`, " *
-        "`draws(fit)`, `DataFrame(fit)` or `Chains(fit)` on a CmdStanJ result.", :read_samples)
+        "`draws(fit)`, `DataFrame(fit)` or `Chains(fit)` on a CmdStan.jl result.", :read_samples)
     haskey(UNSUPPORTED_FORMATS, output_format) &&
         throw(ArgumentError(UNSUPPORTED_FORMATS[output_format]))
     output_format in V10_FORMATS || throw(ArgumentError(
@@ -108,13 +108,13 @@ end
 Deprecated v10 API (StanSample): convert an array `a3d[draws, columns,
 chains]` with column names `cnames`, e.g. from `read_pathfinder(m)`, to one
 of `read_samples`'s formats: `convert_a3d(read_pathfinder(m)...,
-Val(:dataframe))`. `start` drops the first draws. Use CmdStanJ's
+Val(:dataframe))`. `start` drops the first draws. Use CmdStan.jl's
 `DataFrame(fit)`, `stan_variables(fit)` or `Chains(fit)` on a result instead.
 """
 function convert_a3d(a3d, cnames, ::Val{F}; start::Int = 1, return_internals::Bool = false,
         kwargs...) where {F}
     Base.depwarn("`convert_a3d(a3d, cnames, Val(format))` is deprecated; use " *
-        "`DataFrame(fit)`, `stan_variables(fit)` or `Chains(fit)` on a CmdStanJ result.",
+        "`DataFrame(fit)`, `stan_variables(fit)` or `Chains(fit)` on a CmdStan.jl result.",
         :convert_a3d)
     F isa Symbol && haskey(UNSUPPORTED_FORMATS, F) &&
         throw(ArgumentError(UNSUPPORTED_FORMATS[F]))
